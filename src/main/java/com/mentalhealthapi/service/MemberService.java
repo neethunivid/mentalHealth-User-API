@@ -756,16 +756,16 @@ public class MemberService {
 		if (member.getEmail_smart() != null) {
 			existingMember.setEmail_smart(member.getEmail_smart());
 		}
-		if(member.getIcon() != null) {
+		if (member.getIcon() != null) {
 			existingMember.setIcon(member.getIcon());
 		}
-		if(member.getSpeech_title() != null) {
+		if (member.getSpeech_title() != null) {
 			existingMember.setSpeech_title(member.getSpeech_title());
 		}
-		if(member.getSpeech_title() != null) {
+		if (member.getSpeech_title() != null) {
 			existingMember.setSpeech_title(member.getSpeech_title());
 		}
-		if(member.getMessage() != null) {
+		if (member.getMessage() != null) {
 			existingMember.setMessage(member.getMessage());
 		}
 		existingMember.setChangeDate(LocalDate.now());
@@ -1009,7 +1009,7 @@ public class MemberService {
 				emailService.sendMemberRegistrationMail(recipientEmail, member.getName(), room, member);
 			}
 		} catch (MessagingException e) {
-			//log.error("Failed to send member registration email", e);
+			// log.error("Failed to send member registration email", e);
 		}
 
 		return member;
@@ -1075,7 +1075,7 @@ public class MemberService {
 				emailService.sendMemberRegistrationMail(recipientEmail, member.getName(), room, member);
 			}
 		} catch (MessagingException e) {
-			//log.error("Failed to send member registration email", e);
+			// log.error("Failed to send member registration email", e);
 		}
 
 		return member;
@@ -1417,6 +1417,7 @@ public class MemberService {
 		return memberRepository.save(existingMember);
 	}
 
+	@Transactional
 	public Member deleteMember(int memberId) {
 		// Retrieve member
 		Member member = memberRepository.findById(memberId).orElseThrow(() -> new RuntimeException("Member not found"));
@@ -1426,18 +1427,29 @@ public class MemberService {
 		member.setChangeDate(LocalDate.now());
 		Member membr = memberRepository.save(member);
 
-		// Map member fields to deleted member
-		MemberDeleted deletedMember = modelMapper.map(member, MemberDeleted.class);
-		String[] cc = { "vanisree@nivid.co", "neethu@nivid.co" };
+		// Deactivate mailmagazine user if active (same as updateMemberAdmin with status
+		// 5)
+		MailmagazineUser maguser = mailmagazineUserRepository.findByMember(membr.getId());
+		if (maguser != null && maguser.getStatus() == 1) {
+			maguser.setStatus(2);
+			mailmagazineUserRepository.save(maguser);
+		}
 
-		deletedMember.setDateEffect(LocalDateTime.now());
-		// memberDeletedRepository.save(deletedMember);
-		if (member.getEmail_pc() != null)
-			emailService.sendUserDeletedMail(member, member.getEmail_pc(), cc);
-		else
-			emailService.sendUserDeletedMail(member, member.getEmail_mob(), cc);
+		// Insert into member_deleted table if not already present (same as
+		// updateMemberAdmin with status 5)
+		deleteMemberFromDeletedTable(membr);
+
+		String[] cc = { "vanisree@nivid.co", "neethu@nivid.co" };
+		String recipientEmail = StringUtils.hasText(membr.getEmail_pc()) ? membr.getEmail_pc() : membr.getEmail_mob();
+		if (StringUtils.hasText(recipientEmail)) {
+			try {
+				emailService.sendUserDeletedMail(membr, recipientEmail, cc);
+			} catch (Exception e) {
+				System.err.println("Warning: Failed to send member deleted email: " + e.getMessage());
+			}
+		}
+
 		return membr;
-		// return ResponseEntity.ok("Member deleted successfully");
 	}
 
 	public String exportMemberDataCsv(MemberDataDownloadDTO request, HttpServletResponse response) {
