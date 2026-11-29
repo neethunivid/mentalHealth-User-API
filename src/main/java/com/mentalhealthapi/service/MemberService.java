@@ -1422,7 +1422,7 @@ public class MemberService {
 		Member member = memberRepository.findById(memberId).orElseThrow(() -> new RuntimeException("Member not found"));
 
 		// Update member status
-		member.setStatus(3);
+		member.setStatus(5);
 		member.setChangeDate(LocalDate.now());
 		Member membr = memberRepository.save(member);
 
