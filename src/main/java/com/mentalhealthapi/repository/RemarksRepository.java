@@ -150,7 +150,7 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
         	List<Object[]> findRemarkHierarchyTreeByType(@Param("type") String type);
 
         	@Query(value = "SELECT r.id, r.remark_no, r.remarks AS parent_remark_id, r.title, r.text, r.remarks, r.date, r.member, m.name, " +
-                    "r.remarks AS count ,m.icon " +
+                    "r.remarks AS count ,m.icon ,m.memberid as memberId " +
                     "FROM remarks r " +
                     "JOIN member m ON r.member = m.memberno " +
                     "WHERE CASE WHEN :type = 'normal' THEN r.normal = 1 " +

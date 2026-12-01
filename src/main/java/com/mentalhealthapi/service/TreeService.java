@@ -244,7 +244,7 @@ public class TreeService {
 	}
 
 	private String generateRMKNo(long remarkId) {
-		return "RMK" + remarkId;
+		return "RMK_" + remarkId;
 
 	}
 
@@ -299,6 +299,7 @@ public class TreeService {
 					.map(row -> {
 						int parentId = (int) row[0];
 						String memberIcon = row[10] != null ? row[10].toString() : null; // null-safe
+						String memberId = row[11] != null ? row[11].toString() : null; // unique memberid
 						int childCount = remarkRepository.findChildCount(type, parentId);
 
 						return new TreeListDTO(
@@ -312,7 +313,8 @@ public class TreeService {
 								(int) row[7], // memberId
 								(String) row[8], // memberName
 								childCount, // count
-								memberIcon // member icon (nullable)
+								memberIcon, // member icon (nullable)
+								memberId
 						);
 					})
 					.collect(Collectors.toList());

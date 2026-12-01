@@ -15,8 +15,9 @@ public class TreeListDTO {
 	 private String memberName;
 	 private String memberIcon;
 	 private int count;
+	 private String memberId;
 	 
-	 public TreeListDTO(int id, String remarkNo, int ParentId, String title, String text, int remarks, LocalDateTime date,int memberid,String memberName,int count,String memberIcon) {
+	 public TreeListDTO(int id, String remarkNo, int ParentId, String title, String text, int remarks, LocalDateTime date,int memberid,String memberName,int count,String memberIcon,String memberId) {
 		 super();
 		this.id = id; 
 		this.remarkNo=remarkNo;
@@ -29,6 +30,7 @@ public class TreeListDTO {
 		this.memberName=memberName;
 		this.memberIcon=memberIcon;
 		this.count=count;
+		this.memberId=memberId;
 		    
 		}
 	 
@@ -101,5 +103,11 @@ public class TreeListDTO {
 	}
 	public void setMemberIcon(String icon) {
 		this.memberIcon = memberIcon;
+	}
+	public String getMemberId() {
+		return memberId;
+	}
+	public void setMemberId(String memberId) {
+		this.memberId = memberId;
 	}
 }
