@@ -314,14 +314,46 @@ public class TreeService {
 								(String) row[8], // memberName
 								childCount, // count
 								memberIcon, // member icon (nullable)
-								memberId
-						);
+								memberId);
 					})
 					.collect(Collectors.toList());
 		} else {
 			logger.debug("No results found for type: {}", type);
 			return Collections.emptyList();
 		}
+	}
+
+	/**
+	 * Lists up to 15 recent matching remarks (including replies as individual
+	 * entries), ordered by ID descending.
+	 */
+	public List<TreeListDTO> recentList(MemberRemarkDTO request) {
+		List<Object[]> rows = remarkRepository.findRecentRemarksByType(request.getType());
+		if (rows == null || rows.isEmpty()) {
+			return Collections.emptyList();
+		}
+		return rows.stream()
+				.map(row -> mapRowToTreeListDTO(row, 0))
+				.collect(Collectors.toList());
+	}
+
+	private TreeListDTO mapRowToTreeListDTO(Object[] row, int childCount) {
+		String memberIcon = row[10] != null ? row[10].toString() : null;
+		String memberId = row[11] != null ? row[11].toString() : null;
+		return new TreeListDTO(
+				(int) row[0], // id
+				(String) row[1], // remarkNo
+				(int) row[2], // parentId
+				(String) row[3], // title
+				(String) row[4], // text
+				(int) row[5], // remarks
+				row[6] != null ? ((Timestamp) row[6]).toLocalDateTime() : null, // date
+				(int) row[7], // memberno
+				(String) row[8], // memberName
+				childCount, // count
+				memberIcon, // member icon (nullable)
+				memberId // unique memberid
+		);
 	}
 
 	public Remarks addRemarks(RemarkDTO request) {

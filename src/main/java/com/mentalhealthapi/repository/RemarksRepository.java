@@ -168,6 +168,26 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                     nativeQuery = true)
      Page<Object[]> findRemarkHierarchyTreeListByType(@Param("type") String type, Pageable pageable);
 
+     @Query(value = "SELECT r.id, r.remark_no, r.remarks AS parent_remark_id, r.title, r.text, r.remarks, r.date, r.member, m.name, " +
+                    "r.remarks AS count, m.icon, m.memberid as memberId " +
+                    "FROM remarks r " +
+                    "JOIN member m ON r.member = m.memberno " +
+                    "WHERE CASE WHEN :type = 'normal' THEN r.normal = 1 " +
+                    "           WHEN :type = 'anxiety' THEN r.anxiety = 1 " +
+                    "           WHEN :type = 'blackmail' THEN r.blackmail = 1 " +
+                    "           WHEN :type = 'other' THEN r.other = 1 " +
+                    "           WHEN :type = 'growingup' THEN r.growingup = 1 " +
+                    "           WHEN :type = 'diary' THEN r.diary = 1 " +
+                    "           WHEN :type = 'addition1' THEN r.addition1 != '' " +
+                    "           WHEN :type = 'addition2' THEN r.addition2 != '' " +
+                    "           ELSE FALSE " +
+                    "      END " +
+                    "AND r.status = '1' " +
+                    "ORDER BY r.id DESC " +
+                    "LIMIT 15",
+                    nativeQuery = true)
+     List<Object[]> findRecentRemarksByType(@Param("type") String type);
+
      @Query(value = "SELECT count(r.id) as count " +            
              "FROM remarks r " +
              "JOIN member m ON r.member = m.memberno " +

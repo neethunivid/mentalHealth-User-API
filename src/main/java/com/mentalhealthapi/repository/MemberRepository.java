@@ -86,9 +86,15 @@ public interface MemberRepository extends JpaRepository<Member, Integer> {
 	
 	Optional<Member> findByName(String username);
 
-	@Query("SELECT m FROM Member m WHERE m.memberid = :memberid AND m.password = :password AND m.status = 1")
-    Member findByMemberidAndPasswordAndStatus(@Param("memberid") String memberid, @Param("password") String password);
+	//@Query("SELECT m FROM Member m WHERE m.memberid = :memberid AND m.password = :password AND m.status = 1")
+	@Query(value = "SELECT * FROM member WHERE BINARY memberid = BINARY :memberid " +
+			"AND BINARY password = BINARY :password AND status = 1 ",nativeQuery = true)
+	Member findByMemberidAndPasswordAndStatus(
+			@Param("memberid") String memberid,
+			@Param("password") String password
+	);
 	Member findByMemberidAndPassword(String memberid, String password);
+
 
 	boolean existsByMemberid(String memberid);
 	

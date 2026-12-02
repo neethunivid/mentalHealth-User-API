@@ -74,6 +74,22 @@ public class TreeControler {
 		        return ResponseEntity.badRequest().body(response);
 		    }
 		}
+
+		/**
+		 * Lists up to 15 recent matching remarks (including replies as individual entries), ordered by ID descending.
+		 */
+		@PostMapping("/tree/recent")
+		@PreAuthorize("hasAuthority('USER') or hasAuthority('ADMIN')")
+		public ResponseEntity<ApiListResponse<List<TreeListDTO>>> recentList(@RequestBody MemberRemarkDTO request) {
+		    try {
+		        List<TreeListDTO> result = treeService.recentList(request);
+		        ApiListResponse<List<TreeListDTO>> response = new ApiListResponse<>(1, null, result, (long) result.size());
+		        return ResponseEntity.ok(response);
+		    } catch (IllegalArgumentException e) {
+		        ApiListResponse<List<TreeListDTO>> response = new ApiListResponse<>(0, e.getMessage(), null, 0);
+		        return ResponseEntity.badRequest().body(response);
+		    }
+		}
 		
 		
 		
