@@ -164,9 +164,12 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                     "           ELSE FALSE " +
                     "      END " +
                     "AND r.status = '1' AND r.remarks=0 " +
+                    "AND (:title IS NULL OR r.title LIKE CONCAT('%', :title, '%') " +
+                    "OR r.text LIKE CONCAT('%', :title, '%')) " +
+
                     "ORDER BY r.id DESC",                   
                     nativeQuery = true)
-     Page<Object[]> findRemarkHierarchyTreeListByType(@Param("type") String type, Pageable pageable);
+     Page<Object[]> findRemarkHierarchyTreeListByType(@Param("type") String type, @Param("title") String title, Pageable pageable);
 
      @Query(value = "SELECT r.id, r.remark_no, r.remarks AS parent_remark_id, r.title, r.text, r.remarks, r.date, r.member, m.name, " +
                     "r.remarks AS count, m.icon, m.memberid as memberId " +

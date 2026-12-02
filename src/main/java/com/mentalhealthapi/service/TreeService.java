@@ -291,8 +291,9 @@ public class TreeService {
 	public List<TreeListDTO> treeList(MemberRemarkDTO request, int page, int size) {
 		Logger logger = LoggerFactory.getLogger(this.getClass());
 		String type = request.getType();
+		String title = request.getTitle();
 		Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
-		Page<Object[]> resultPage = remarkRepository.findRemarkHierarchyTreeListByType(type, pageable);
+		Page<Object[]> resultPage = remarkRepository.findRemarkHierarchyTreeListByType(type, title, pageable);
 
 		if (resultPage.hasContent()) {
 			return resultPage.getContent().stream()
