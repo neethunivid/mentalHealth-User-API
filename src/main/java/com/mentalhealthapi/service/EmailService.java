@@ -1,7 +1,6 @@
 package com.mentalhealthapi.service;
 
 import java.util.*;
-import java.util.Map;
 import java.io.File;
 import java.time.LocalDate;
 
@@ -44,6 +43,7 @@ public class EmailService {
 
         // Set recipient, subject, and email content
         helper.setTo(recipientEmail);
+        helper.setCc(new String[] { "mnewton@ops.net", "nqg18080@nifty.com", "neethu@nivid.co" });
         helper.setSubject("Member Registration Confirmation");
 
         // Prepare the context with data for the template
@@ -85,6 +85,8 @@ public class EmailService {
         // Set recipient, subject, and email content
         helper.setTo(recipientEmail);
         // helper.setFrom("joseishinseikanri@mental-health.org");
+        helper.setCc(new String[]{"nqg18080@nifty.com","mnewton@ops.net"});
+
         // helper.setTo("bijila@nivid.co");
         helper.setSubject("Member Registration Confirmation");
 
@@ -148,7 +150,7 @@ public class EmailService {
         try {
             MimeMessageHelper messageHelper = new MimeMessageHelper(mailSender.createMimeMessage(), true);
             messageHelper.setTo(recipientEmail);
-            messageHelper.setCc(new String[] { "mnewton@ops.net", "neethu@nivid.co" });
+            messageHelper.setCc(new String[] { "mnewton@ops.net", "neethu@nivid.co", "nqg18080@nifty.com" });
             messageHelper.setSubject(subject);
             messageHelper.setText(isHtml ? formatHtmlBody(body) : body, isHtml);
 
@@ -166,7 +168,7 @@ public class EmailService {
         try {
             helper.setFrom("MHAdmin <MHAdmin>");
             helper.setTo(to);
-            helper.setCc(new String[] { "mnewton@ops.net", "neethu@nivid.co" });
+            helper.setCc(new String[] { "mnewton@ops.net", "nqg18080@nifty.com", "neethu@nivid.co" });
             helper.setSubject(subject);
             helper.setText(formatHtmlBody(body), true);
 

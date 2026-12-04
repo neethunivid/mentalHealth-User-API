@@ -7,6 +7,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ import com.mentalhealthapi.dto.TreeDTO;
 import com.mentalhealthapi.dto.TreeListDTO;
 import com.mentalhealthapi.model.Config;
 import com.mentalhealthapi.model.Member;
+import com.mentalhealthapi.model.NgWords;
 import com.mentalhealthapi.model.Remarks;
 import com.mentalhealthapi.repository.ConfigRepository;
 import com.mentalhealthapi.repository.MemberRepository;
@@ -71,6 +73,7 @@ public class TreeService {
 
 		// --- NG Word check: block before saving for all remaining members ---
 		if (!isNGWordsChecking(request.getText())) {
+			System.out.println(request.getText());
 			throw new IllegalArgumentException("Reply contains prohibited NG words and cannot be submitted.");
 		}
 		if (rmkTitle != null && !isNGWordsChecking(rmkTitle)) {
@@ -83,7 +86,6 @@ public class TreeService {
 
 		if (remarksAutoApproval()) {
 			// Auto-approval ON: XSS clean and auto-approve
-			System.out.println("Autoapproval " + request.getMemberId());
 			cleanedText = xssClean(request.getText());
 			cleanedRmkTitle = xssClean(rmkTitle != null ? rmkTitle : "");
 			approvedStatus = 1;
@@ -225,16 +227,20 @@ public class TreeService {
 	}
 
 	private boolean isNGWordsChecking(String input) {
-		input = input.trim();
-		if (input.isEmpty()) {
+		if (input == null) {
+			return true;
+		}
+		String normalizedInput = input.trim().toLowerCase(Locale.ROOT);
+		if (normalizedInput.isEmpty()) {
 			return true;
 		}
 
-		String[] keywords = input.split(" ");
-		for (String keyword : keywords) {
-			if (!keyword.isEmpty()) {
-				long ngWordCount = ngWordRepository.countByTextContaining(keyword);
-				if (ngWordCount > 0) {
+		List<NgWords> ngWordsList = ngWordRepository.findAll();
+		for (NgWords ngWord : ngWordsList) {
+			String word = ngWord.getText();
+			if (word != null) {
+				String normalizedWord = word.trim().toLowerCase(Locale.ROOT);
+				if (!normalizedWord.isEmpty() && normalizedInput.contains(normalizedWord)) {
 					return false; // NG word found, not approved
 				}
 			}
@@ -434,7 +440,8 @@ public class TreeService {
 					(Integer) row[7], // remarks
 					(String) row[8], // memberName
 					(Integer) row[9], // memberSex
-					(String) row[10]);
+					(String) row[10],
+			        (String) row[11]);
 			childRemarks.add(remark);
 			fetchChildRemarks(remark.getId(), childRemarks);
 		}

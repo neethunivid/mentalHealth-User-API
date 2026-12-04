@@ -16,7 +16,8 @@ public class RemarkResponseDTO {
 	    private String memberName;
 	    private Integer memberSex;
 	 	private String memberIcon;
-	    public RemarkResponseDTO(Integer id, String remarkNo, String title, String text, LocalDateTime date, Integer status,Integer member,Integer remarks, String memberName, Integer memberSex,String memberIcon) {
+		 private String memberId;
+	    public RemarkResponseDTO(Integer id, String remarkNo, String title, String text, LocalDateTime date, Integer status,Integer member,Integer remarks, String memberName, Integer memberSex,String memberIcon,String memberId) {
 	        this.id = id;
 	        this.remarkNo = remarkNo;
 	        this.title = title;
@@ -28,6 +29,7 @@ public class RemarkResponseDTO {
 	        this.memberName = memberName;
 	        this.memberSex = memberSex;
 			this.memberIcon=memberIcon;
+			this.memberId=memberId;
 	    }
     
     public Integer getId() {
@@ -116,6 +118,13 @@ public class RemarkResponseDTO {
 
 	public void setMemberIcon(String memberIcon) {
 		this.memberIcon = memberIcon;
+	}
+	public String getMemberId() {
+		return memberId;
+	}
+
+	public void setMemberId(String memberId) {
+		this.memberId = memberId;
 	}
 
 }
