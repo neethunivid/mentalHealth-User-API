@@ -144,7 +144,7 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                      "           WHEN :type = 'diary' THEN r.diary = 1 " +
                      "           ELSE FALSE " +
                      "      END " +
-                     "AND r.status = '1' " +
+                     "AND r.status = '1' AND r.remarks = 0 " +
         	         "ORDER BY CASE WHEN r.remarks = 0 THEN r.id ELSE r.remarks END ASC, r.id ASC", nativeQuery = true)
         	List<Object[]> findRemarkHierarchyTreeByType(@Param("type") String type);
 
@@ -184,7 +184,7 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                     "           WHEN :type = 'addition2' THEN r.addition2 != '' " +
                     "           ELSE FALSE " +
                     "      END " +
-                    "AND r.status = '1' " +
+                    "AND r.status = '1' AND r.remarks = 0 " +
                     "ORDER BY r.id DESC " +
                     "LIMIT 15",
                     nativeQuery = true)
