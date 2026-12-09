@@ -182,9 +182,9 @@ public class MemberManagementService {
 	            	String text = (String) result[11];
 	            	Integer remarks = (Integer) result[12];
 	            	Timestamp date =(Timestamp) result[13];	            	
-	            	String name = (String) result[16];
-	            	String email_pc = (String) result[17];  
-	            	String memberid = (String) result[18];
+                    String name = (String) result[14];
+                    String email_pc = (String) result[15];
+                    String memberid = (String) result[16];
 	            	
 	            	// Convert the Timestamp to LocalDateTime
 	            	LocalDateTime localDateTime=null;
