@@ -195,32 +195,11 @@ public class MailMagazineService {
 			} else {
 				criteriaQuery.orderBy(criteriaBuilder.desc(root.get(request.getSortField())));
 			}
-		} else if ("date".equals(request.getSortField())) {
-			if ("asc".equalsIgnoreCase(request.getSortOrder())) {
-				criteriaQuery.orderBy(
-						criteriaBuilder.asc(criteriaBuilder.function("YEAR", Integer.class,
-								root.get("date").as(java.sql.Date.class))),
-						criteriaBuilder.asc(criteriaBuilder.function("MONTH", Integer.class,
-								root.get("date").as(java.sql.Date.class))),
-						criteriaBuilder.asc(criteriaBuilder.function("DAY", Integer.class,
-								root.get("date").as(java.sql.Date.class))));
-			} else {
-				criteriaQuery.orderBy(
-						criteriaBuilder.desc(criteriaBuilder.function("YEAR", Integer.class,
-								root.get("date").as(java.sql.Date.class))),
-						criteriaBuilder.desc(criteriaBuilder.function("MONTH", Integer.class,
-								root.get("date").as(java.sql.Date.class))),
-						criteriaBuilder.desc(criteriaBuilder.function("DAY", Integer.class,
-								root.get("date").as(java.sql.Date.class))));
-			}
 		}
 
 		TypedQuery<Object[]> typedQuery = entityManager.createQuery(criteriaQuery);
 
-		// Apply pagination
-		typedQuery.setFirstResult(request.getPageNumber() * request.getPageSize());
-		typedQuery.setMaxResults(request.getPageSize());
-
+		// Pagination is applied by the caller (mailMagList), not here, to avoid paging twice
 		List<Object[]> results = typedQuery.getResultList();
 		List<MailmagazineUser> mailmagazineUsers = new ArrayList<>();
 
@@ -234,29 +213,24 @@ public class MailMagazineService {
 			mailmagazineUser.setName((String) result[5]);
 			mailmagazineUser.setEmailSmart((String) result[6]);
 
-			// Fetch the memberno and set it in MailmagazineUser
 			Integer memberno = (Integer) result[7];
 			mailmagazineUser.setMember(memberno);
 
-			// Fetch the Member entity based on the memberno
 			Member member = entityManager.find(Member.class, memberno);
-
-			// If Member is found, set the memberName and memberId
 			if (member != null) {
 				mailmagazineUser.setMemberName(member.getName());
 				mailmagazineUser.setMemberId(member.getMemberid());
-				mailmagazineUser.setMemberId(member.getName2());
+				mailmagazineUser.setMemberName2(member.getName2());
 			}
-          
+
 			mailmagazineUsers.add(mailmagazineUser);
-            
 		}
 
 		return mailmagazineUsers;
 	}
 
-	
-	
+
+
 	public List<MailmagazineUser> findMailmagazineUsers2(MailMagDTO request) {
 	    CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 	    CriteriaQuery<Object[]> criteriaQuery = criteriaBuilder.createQuery(Object[].class);
@@ -288,8 +262,14 @@ public class MailMagazineService {
 	        Expression<String> nameExpression = criteriaBuilder.literal("%" + request.getName() + "%");
 	        predicates.add(criteriaBuilder.or(
 	                criteriaBuilder.like(root.get("name"), nameExpression),
-	                criteriaBuilder.like(root.join("memberDetails").get("name"), nameExpression)
+	                criteriaBuilder.like(memberJoin.get("name"), nameExpression),
+	                criteriaBuilder.like(memberJoin.get("memberid"), nameExpression)
 	        ));
+	    }
+
+	    // Filter by email (same column as getTotalCountforActiveMailSubMember so counts stay consistent)
+	    if (request.getEmail() != null && !request.getEmail().trim().isEmpty()) {
+	        predicates.add(criteriaBuilder.like(root.get("email"), "%" + request.getEmail().trim() + "%"));
 	    }
 
 		predicates.add(criteriaBuilder.equal(memberJoin.get("status"), 1));
@@ -355,9 +335,9 @@ public class MailMagazineService {
 			if (member != null) {
 				mailmagazineUser.setMemberName(member.getName());
 				mailmagazineUser.setMemberId(member.getMemberid());
-				mailmagazineUser.setMemberId(member.getName2());
+				mailmagazineUser.setMemberName2(member.getName2());
 			}
-          
+
 			mailmagazineUsers.add(mailmagazineUser);
             
 		}
@@ -549,7 +529,9 @@ public class MailMagazineService {
 				predicates.add(criteriaBuilder.notEqual(root.get("email"), ""));
 				predicates.add(criteriaBuilder.equal(memberJoin.get("status"), 1));
 				if (request.getName() != null && !request.getName().isEmpty()) {
-					predicates.add(criteriaBuilder.like(root.get("name"), "%" + request.getName() + "%"));
+					String pattern = "%" + request.getName() + "%";
+					predicates.add(criteriaBuilder.or(criteriaBuilder.like(root.get("name"), pattern),
+							criteriaBuilder.like(memberJoin.get("name"), pattern)));
 				}
 
 				if (request.getEmail() != null && !request.getEmail().isEmpty()) {
@@ -566,7 +548,9 @@ public class MailMagazineService {
 				predicates.add(criteriaBuilder.notEqual(root.get("emailMob"), ""));
 				predicates.add(criteriaBuilder.equal(memberJoin.get("status"), 1));
 				if (request.getName() != null && !request.getName().isEmpty()) {
-					predicates.add(criteriaBuilder.like(root.get("name"), "%" + request.getName() + "%"));
+					String pattern = "%" + request.getName() + "%";
+					predicates.add(criteriaBuilder.or(criteriaBuilder.like(root.get("name"), pattern),
+							criteriaBuilder.like(memberJoin.get("name"), pattern)));
 				}
 
 				if (request.getEmail() != null && !request.getEmail().isEmpty()) {
