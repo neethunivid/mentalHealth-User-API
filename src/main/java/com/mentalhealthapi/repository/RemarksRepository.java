@@ -72,7 +72,7 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
             "           WHEN :type = 'blackmail' THEN r.blackmail = 1 " +
             "           WHEN :type = 'other' THEN r.other = 1 " +
             "           WHEN :type = 'growingup' THEN r.growingup = 1 " +
-            "           WHEN :type = 'diary' THEN r.addition1 !='' and r.diary=1 " +
+            "           WHEN :type = 'diary' THEN r.diary = 1 " +
             "           WHEN :type = 'addition2' THEN r.addition2 !='' " +
             "           ELSE FALSE " +
             "      END " +
@@ -218,17 +218,21 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
         List<Object[]> findRemarkHierarchyByTypeAndRemark(@Param("type") String type, @Param("remarkId") Integer remarkId);
 
       
-        @Query(value = "SELECT r.*, m.name as name, m.email_pc as email_pc,m.memberid as memberid FROM remarks r JOIN member m ON " +
+        @Query(value = "SELECT r.id, r.remark_no, r.member, r.normal, r.anxiety, r.blackmail, r.other, r.growingup, " +
+                "r.addition1, r.addition2, r.title, r.text, r.remarks, r.date, m.name, m.email_pc, m.memberid " +
+                "FROM remarks r JOIN member m ON " +
                 "m.id = r.member AND r.status=1 " +
                 "AND (:remarkId IS NULL OR r.id = :remarkId OR r.remark_no  LIKE %:remarkId%) " +
                 "AND (:memberId IS NULL OR r.member = :memberId OR m.memberid = :memberId) " +
                 "AND (:title IS NULL OR " +
                 "   r.title LIKE %:title% OR " +
                 "   r.remark_no LIKE %:title% OR " +
-                "   CAST(r.id AS CHAR) LIKE %:title% " +
+                "   CAST(r.id AS CHAR) LIKE %:title% OR " +
+                "   r.text LIKE %:title% " +
                 ") " +
                 "AND (:fromDate IS NULL OR r.date >= :fromDate) " +
-                "AND (:toDate IS NULL OR r.date <= :toDate)", nativeQuery = true)
+                "AND (:toDate IS NULL OR r.date <= :toDate) " +
+                "ORDER BY r.date DESC, r.id DESC", nativeQuery = true)
         List<Object[]> searchRemarks(@Param("remarkId") String remarkId,
                                      @Param("memberId") String memberId,
                                      @Param("title") String title,
@@ -255,7 +259,9 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
      
 
 
-        @Query(value = "SELECT r.*, m.name as name, m.email_pc as email_pc,m.memberid as memberid FROM remarks r, member m WHERE m.id = r.member AND r.status=1 ", nativeQuery = true)
+        @Query(value = "SELECT r.id, r.remark_no, r.member, r.normal, r.anxiety, r.blackmail, r.other, r.growingup, " +
+                "r.addition1, r.addition2, r.title, r.text, r.remarks, r.date, m.name, m.email_pc, m.memberid " +
+                "FROM remarks r JOIN member m ON m.id = r.member WHERE r.status=1", nativeQuery = true)
         List<Object[]> getAllRemarks();
 
         @Query("SELECT COUNT(r.id) FROM Remarks r JOIN Member m ON r.member=m.id Where r.status=1")

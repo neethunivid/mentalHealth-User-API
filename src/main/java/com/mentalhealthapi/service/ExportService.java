@@ -250,37 +250,23 @@ public class ExportService {
 //			remarkList = remarksRepository.searchRemarksDnwldDate(fromDate,toDate);			
 //		}
 
-		if (request.getChkall() && (remarkList == null || remarkList.isEmpty())) {
+		// Download by type: collect every ticked type (flags may be null when not sent)
+		List<String> types = new java.util.ArrayList<>();
+		if (Boolean.TRUE.equals(request.getNormal())) types.add("normal");
+		if (Boolean.TRUE.equals(request.getAnxiety())) types.add("anxiety");
+		if (Boolean.TRUE.equals(request.getBlackmail())) types.add("blackmail");
+		if (Boolean.TRUE.equals(request.getOther())) types.add("other");
+		if (Boolean.TRUE.equals(request.getGrowingup())) types.add("growingup");
+		if (Boolean.TRUE.equals(request.getDiary()) || Boolean.TRUE.equals(request.getAddition1())) types.add("diary");
+		if (Boolean.TRUE.equals(request.getAddition2())) types.add("addition2");
 
-//			remarkList = remarksRepository.findAllRemarksDwnld();
-			remarkList = remarksRepository.searchRemarksDnwld(remarkId, memberId, title, fromDate, toDate);
-
-		} else if (request.getChkspecify() && (remarkList == null || remarkList.isEmpty())) {
-			if (request.getNormal()) {
-				type = "normal";
+		if (!types.isEmpty() && !Boolean.TRUE.equals(request.getChkall())) {
+			remarkList = new java.util.ArrayList<>();
+			for (String t : types) {
+				remarkList.addAll(remarksRepository.findTypeRemarksDwnld(t));
 			}
-			if (request.getAnxiety()) {
-				type = "anxiety";
-			}
-			if (request.getBlackmail()) {
-				type = "blackmail";
-			}
-			if (request.getOther()) {
-				type = "other";
-			}
-			if (request.getGrowingup()) {
-				type = "growingup";
-			}
-			if (request.getAddition1()) {
-				type = "addition1";
-			}
-			if (request.getAddition2()) {
-				type = "addition2";
-			}
-			remarkList = remarksRepository.findTypeRemarksDwnld(type);
 		} else {
 			remarkList = remarksRepository.searchRemarksDnwld(remarkId, memberId, title, fromDate, toDate);
-
 		}
 
 		String[] csvHeader = null;

@@ -237,10 +237,13 @@ public class MemberService {
 		// Add sorting
 		if ((request.getSortField() != null && !request.getSortField().isEmpty())) {
 			if (request.getSortDirection() == SortDirection.ASC) {
-				cq.orderBy(cb.asc(root.get(request.getSortField())));
+				cq.orderBy(cb.asc(root.get(request.getSortField())), cb.asc(root.get("id")));
 			} else {
-				cq.orderBy(cb.desc(root.get(request.getSortField())));
+				cq.orderBy(cb.desc(root.get(request.getSortField())), cb.desc(root.get("id")));
 			}
+		} else {
+			// Default: newest members first (id breaks ties within the same join date)
+			cq.orderBy(cb.desc(root.get("joinDate")), cb.desc(root.get("id")));
 		}
 
 		// Create a typed query

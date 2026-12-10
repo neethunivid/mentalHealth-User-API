@@ -27,18 +27,15 @@ public class MagAddService {
 	}
 
 	public MailmagazineUser add(MagaddUserDTO request) {
+		// Registrations from the public subscription form are general (一般) subscribers: member = 0.
+		// Previously the row was linked to a BBS member by e-mail using member.id, but the list join uses
+		// member.memberno, so such subscribers vanished from both the general and the BBS lists (Admin Check 4-4).
 		Integer memberId = 0;
-		if (request.getEmail() != null) {
-			// Check if the email exists in the Member table get the memberId
-			List<Member> existingMembers = memberRepository.findByEmailPcOrEmailMob(request.getEmail());
-			if (!existingMembers.isEmpty()) {
-				memberId = existingMembers.get(0).getId();
-			}
-		}
 		MailmagazineUser mailMagazineUser = new MailmagazineUser();
 		mailMagazineUser.setStatus(1);
-		mailMagazineUser.setEmailMob(request.getEmailMob());
-		mailMagazineUser.setEmail(request.getEmail());
+		// email and email_mob are NOT NULL in the table; a form that sends only one of them must still save.
+		mailMagazineUser.setEmailMob(request.getEmailMob() == null ? "" : request.getEmailMob().trim());
+		mailMagazineUser.setEmail(request.getEmail() == null ? "" : request.getEmail().trim());
 		mailMagazineUser.setName(request.getName());
 		mailMagazineUser.setDate(LocalDate.now());
 		mailMagazineUser.setMember(memberId);
@@ -80,10 +77,23 @@ public class MagAddService {
 		return 0;
 	}
 
-	public String delete(Integer id) {
+	/**
+	 * Public unsubscribe. The caller must prove they know the subscriber's address: the given e-mail
+	 * must match the row's PC or mobile e-mail. A wrong id and a wrong e-mail give the same error,
+	 * so the endpoint cannot be used to delete or probe other subscribers by id.
+	 */
+	public String delete(Integer id, String email) {
+		if (!StringUtils.hasText(email)) {
+			throw new IllegalArgumentException("E-mail is required to unsubscribe");
+		}
+		String given = email.trim();
+		MailmagazineUser existingMailUser = mailmagazineUserRepository.findById(id).orElse(null);
+		if (existingMailUser == null
+				|| !(given.equalsIgnoreCase(trimOrEmpty(existingMailUser.getEmail()))
+						|| given.equalsIgnoreCase(trimOrEmpty(existingMailUser.getEmailMob())))) {
+			throw new IllegalArgumentException("Subscriber not found for this e-mail");
+		}
 		try {
-			MailmagazineUser existingMailUser = mailmagazineUserRepository.findById(id)
-					.orElseThrow(() -> new ResourceNotFoundException("MailmagazineUser not found with id: " + id));
 			Integer mem = existingMailUser.getMember();
 			mailmagazineUserRepository.delete(existingMailUser);
 
@@ -97,12 +107,14 @@ public class MagAddService {
 			}
 
 			return "MailmagazineUser deleted successfully";
-		} catch (ResourceNotFoundException e) {
-			return "MailmagazineUser not found with id: " + id;
 		} catch (Exception e) {
 			return "Failed to delete MailmagazineUser";
 		}
 
+	}
+
+	private static String trimOrEmpty(String s) {
+		return s == null ? "" : s.trim();
 	}
 
 }
