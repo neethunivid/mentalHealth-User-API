@@ -1,4 +1,5 @@
 package com.mentalhealthapi.filters;
+
 import io.jsonwebtoken.ExpiredJwtException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -36,12 +37,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             token = authHeader.substring(7);
             try {
                 username = jwtService.extractUsername(token);
-            } catch (ExpiredJwtException e) {
-                // Handle expired token exception here
-            	 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            	    response.setContentType("application/json");
-            	    response.getWriter().write("{\"code\": 401, \"error\": \"JWT token has expired or UNAUTHORIZED\"}");
-            	    return;
+            } catch (Exception e) {
+                // Expired or invalid token — pass through without setting auth so permitAll() endpoints still work
+                filterChain.doFilter(request, response);
+                return;
             }
         }
 
@@ -52,15 +51,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
-                } else {
-                    throw new ExpiredJwtException(null, null, "JWT token has expired");
                 }
-            } catch (ExpiredJwtException e) {
-                // Handle expired token exception here
-            	 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-         	    response.setContentType("application/json");
-         	    response.getWriter().write("{\"code\": 401, \"error\": \"JWT token has expired or UNAUTHORIZED\"}");
-         	    return;
+            } catch (Exception e) {
+                // Expired or invalid token — continue without setting auth; Spring Security will enforce auth on protected routes
             }
         }
 
