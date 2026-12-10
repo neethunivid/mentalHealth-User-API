@@ -159,6 +159,9 @@ public class EmailService {
         } catch (Exception e) {
             System.err.println("Failed to send email to: " + recipientEmail);
             e.printStackTrace();
+            // Rethrow so callers can mark the job/recipient as failed. Swallowing it here made failed
+            // sends look successful ("sent" but nothing delivered, Admin Check 4-3).
+            throw new RuntimeException("Failed to send email to " + recipientEmail + ": " + e.getMessage(), e);
         }
     }
 

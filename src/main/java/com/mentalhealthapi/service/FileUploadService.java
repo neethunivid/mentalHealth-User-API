@@ -132,12 +132,11 @@ public class FileUploadService {
 
 	public String uploadExcel(MultipartFile file, String topic, String type,String format) {
 	    try {
-	    	 String fileName = file.getOriginalFilename();
-	    	 String filecode = FileUploadUtils.saveExcelFile(fileName, file,rs);	
-	    	 int recd = this.checkTopicExists(topic);
-	    	 if (recd>0) {
+	    	 if (checkTopicExists(topic) > 0) {
 	    		 return "Error topic already exist";
-	    	 }else {
+	    	 }
+	    	 String fileName = file.getOriginalFilename();
+	    	 String filecode = FileUploadUtils.saveExcelFile(fileName, file,rs);
 	        // Save data to the database
 	        MailMagJob mailMagJob = new MailMagJob();
 	        mailMagJob.setFileName(filecode);
@@ -146,79 +145,81 @@ public class FileUploadService {
 	        mailMagJob.setDate(LocalDateTime.now());
 	        MailMagJob mailMag = mailMagJobRepository.save(mailMagJob);
 	        Integer mailmagId=mailMag.getId();
-	        if (format.equals("excel"))  {            	
-            	this.excelParser(filecode, mailmagId, type);
-            }
-	        if (format.equals("csv"))  {            
-            	this.csvParser(filecode, mailmagId, type);
-            }
-	        return "File uploaded and data saved successfully.";
-	    	 }
+	        int saved;
+	        try {
+	        	if ("csv".equals(format)) {
+	        		saved = this.csvParser(filecode, mailmagId, type);
+	        	} else {
+	        		saved = this.excelParser(filecode, mailmagId, type);
+	        	}
+	        } catch (Exception e) {
+	        	mailMagJobRepository.delete(mailMag);
+	        	throw new IllegalArgumentException("Could not read the uploaded file: " + e.getMessage());
+	        }
+	        if (saved == 0) {
+	        	mailMagJobRepository.delete(mailMag);
+	        	throw new IllegalArgumentException("No valid e-mail addresses found in the file. Expected column 1: name, column 2: e-mail.");
+	        }
+	        return "File uploaded and data saved successfully. (" + saved + " addresses)";
 	    } catch (IOException e) {
 	        return "Error uploading file: " + e.getMessage();
 	    }
 	}
 	
 	
-	public void excelParser(String uploadFilePath, int mailMagId, String type) {
-	    try {
-	    	 FileInputStream fis = new FileInputStream(uploadFilePath);
-	         XSSFWorkbook workbook = new XSSFWorkbook(fis);
-
-	        int totalSheets = workbook.getNumberOfSheets();
-	        for (int i = 0; i < totalSheets; i++) {
-	            Sheet sheet = workbook.getSheetAt(i);
-	            for (Row row : sheet) {
-	                Cell nameCell = row.getCell(0);
-	                Cell emailCell = row.getCell(1);
-	                String name = nameCell != null ? nameCell.getStringCellValue() : "";
-	                String email = emailCell != null ? emailCell.getStringCellValue() : "";
-	                this.saveMailId(name, email, mailMagId);
-	            }
-	        }
-	        workbook.close();
-	        fis.close();
-	    } catch (Exception e) {
-	        e.printStackTrace();
-	    }
+	public int excelParser(String uploadFilePath, int mailMagId, String type) throws Exception {
+		int saved = 0;
+		DataFormatter formatter = new DataFormatter();
+		try (FileInputStream fis = new FileInputStream(uploadFilePath);
+				Workbook workbook = WorkbookFactory.create(fis)) {
+			for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
+				Sheet sheet = workbook.getSheetAt(i);
+				for (Row row : sheet) {
+					String name = row.getCell(0) != null ? formatter.formatCellValue(row.getCell(0)).trim() : "";
+					String email = row.getCell(1) != null ? formatter.formatCellValue(row.getCell(1)).trim() : "";
+					if (this.saveMailId(name, email, mailMagId)) {
+						saved++;
+					}
+				}
+			}
+		}
+		return saved;
 	}
 	
-	public void csvParser(String uploadFilePath, int mailMagId, String type) {
-        try (CSVReader reader = new CSVReader(new FileReader(uploadFilePath))) {
-            String[] line;
-            int row = 0;
-            while ((line = reader.readNext()) != null) {
-                row++;
-                String name = line[0];
-				String email = line[1];
-				this.saveMailId(name, email, mailMagId);
-            }
-        }catch (Exception e) {
-    	        e.printStackTrace();
-    	    }
-    	}
-	
-
-	
-	
-	
-	
-
-	public void saveMailId(String name, String email, int mailMagId) {
-	    try {
-	        MailMagazineEmail mailMagazineEmail = new MailMagazineEmail();
-	        mailMagazineEmail.setName(name);
-	        mailMagazineEmail.setEmail(email);
-	        mailMagazineEmail.setMailMagJob(mailMagId);
-	        mailMagazineEmail.setCreatedDate(LocalDateTime.now());
-	        mailMagazineEmail.setSendStatus("PENDING");
-	        mailMagazineEmailRepository.save(mailMagazineEmail);
-	    } catch (Exception e) {
-	        e.printStackTrace();
-	    }
+	public int csvParser(String uploadFilePath, int mailMagId, String type) throws Exception {
+		int saved = 0;
+		try (CSVReader reader = new CSVReader(new java.io.InputStreamReader(new FileInputStream(uploadFilePath),
+				java.nio.charset.StandardCharsets.UTF_8))) {
+			String[] line;
+			while ((line = reader.readNext()) != null) {
+				if (line.length < 2) {
+					continue;
+				}
+				String name = line[0].replace("﻿", "").trim();
+				String email = line[1].trim();
+				if (this.saveMailId(name, email, mailMagId)) {
+					saved++;
+				}
+			}
+		}
+		return saved;
 	}
-	
-	
+
+	/** Saves one recipient; skips blank rows and rows without a valid-looking e-mail (e.g. header row). */
+	public boolean saveMailId(String name, String email, int mailMagId) {
+		if (email == null || !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+			return false;
+		}
+		MailMagazineEmail mailMagazineEmail = new MailMagazineEmail();
+		mailMagazineEmail.setName(name);
+		mailMagazineEmail.setEmail(email);
+		mailMagazineEmail.setMailMagJob(mailMagId);
+		mailMagazineEmail.setCreatedDate(LocalDateTime.now());
+		mailMagazineEmail.setSendStatus("PENDING");
+		mailMagazineEmailRepository.save(mailMagazineEmail);
+		return true;
+	}
+
 	public int checkTopicExists(String topic) {
         return mailMagJobRepository.countByTopic(topic);
     }

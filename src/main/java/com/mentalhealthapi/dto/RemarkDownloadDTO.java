@@ -19,9 +19,15 @@ public class RemarkDownloadDTO {
 	private Boolean growingup;
 	private Boolean addition1;
 	private Boolean addition2;
-	
-	
-	
+	private Boolean diary;
+
+	public Boolean getDiary() {
+		return diary;
+	}
+	public void setDiary(Boolean diary) {
+		this.diary = diary;
+	}
+
 	public String getTitle() {
 		return title;
 	}

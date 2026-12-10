@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mentalhealthapi.dto.InquiryDTO;
@@ -79,9 +80,10 @@ public class MagAddController {
 	 * @return
 	 */
 	@DeleteMapping("/delete/{id}")
-	public ResponseEntity<ApiResponse<String>> delete(@PathVariable("id") Integer id) {  
+	public ResponseEntity<ApiResponse<String>> delete(@PathVariable("id") Integer id,
+			@RequestParam(value = "email", required = false) String email) {
 		 try {
-	            String result = magAddService.delete(id);
+	            String result = magAddService.delete(id, email);
 	            ApiResponse<String> response = new ApiResponse<>(1, null, result);
 	            return ResponseEntity.ok(response);
 	        } catch (IllegalArgumentException e) {

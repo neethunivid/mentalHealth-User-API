@@ -263,6 +263,7 @@ public class MailMagazineService {
 	        predicates.add(criteriaBuilder.or(
 	                criteriaBuilder.like(root.get("name"), nameExpression),
 	                criteriaBuilder.like(memberJoin.get("name"), nameExpression),
+	                criteriaBuilder.like(memberJoin.get("name2"), nameExpression),
 	                criteriaBuilder.like(memberJoin.get("memberid"), nameExpression)
 	        ));
 	    }
@@ -440,7 +441,7 @@ public class MailMagazineService {
 		Root<MailmagazineUser> root = countQuery.from(MailmagazineUser.class);
 
 		List<Predicate> predicates = new ArrayList<>();
-		if (type == "BBS") {
+		if ("BBS".equals(type)) {
 			if ("email_pc".equals(request.getType())) {
 				Predicate emailMobNotEmptyPredicate = criteriaBuilder.and(criteriaBuilder.isNotNull(root.get("email")),
 						criteriaBuilder.notEqual(root.get("email"), ""));
@@ -520,7 +521,7 @@ public class MailMagazineService {
 		Join<MailmagazineUser, Member> memberJoin = root.join("memberDetails");
 
 		List<Predicate> predicates = new ArrayList<>();
-		if (type == "BBS") {
+		if ("BBS".equals(type)) {
 			if ("email_pc".equals(request.getType())) {
 				Predicate emailMobNotEmptyPredicate = criteriaBuilder.and(criteriaBuilder.isNotNull(root.get("email")),
 						criteriaBuilder.notEqual(root.get("email"), ""));
@@ -531,7 +532,9 @@ public class MailMagazineService {
 				if (request.getName() != null && !request.getName().isEmpty()) {
 					String pattern = "%" + request.getName() + "%";
 					predicates.add(criteriaBuilder.or(criteriaBuilder.like(root.get("name"), pattern),
-							criteriaBuilder.like(memberJoin.get("name"), pattern)));
+							criteriaBuilder.like(memberJoin.get("name"), pattern),
+							criteriaBuilder.like(memberJoin.get("name2"), pattern),
+							criteriaBuilder.like(memberJoin.get("memberid"), pattern)));
 				}
 
 				if (request.getEmail() != null && !request.getEmail().isEmpty()) {
@@ -550,7 +553,9 @@ public class MailMagazineService {
 				if (request.getName() != null && !request.getName().isEmpty()) {
 					String pattern = "%" + request.getName() + "%";
 					predicates.add(criteriaBuilder.or(criteriaBuilder.like(root.get("name"), pattern),
-							criteriaBuilder.like(memberJoin.get("name"), pattern)));
+							criteriaBuilder.like(memberJoin.get("name"), pattern),
+							criteriaBuilder.like(memberJoin.get("name2"), pattern),
+							criteriaBuilder.like(memberJoin.get("memberid"), pattern)));
 				}
 
 				if (request.getEmail() != null && !request.getEmail().isEmpty()) {
@@ -613,6 +618,7 @@ public class MailMagazineService {
 			Predicate emailMobNotEmptyPredicate = criteriaBuilder.and(criteriaBuilder.isNotNull(root.get("email")),
 					criteriaBuilder.notEqual(root.get("email"), ""));
 
+			predicates.add(emailMobNotEmptyPredicate);
 			predicates.add(criteriaBuilder.equal(root.get("status"), 1));
 			predicates.add(criteriaBuilder.equal(root.get("member"), 0));
 		}
@@ -764,6 +770,12 @@ public class MailMagazineService {
 		return existingMail;
 	}
 
+	/** job_remark is VARCHAR(255); a longer message makes the status update itself fail. */
+	private static String shortRemark(String msg) {
+		if (msg == null) return "";
+		return msg.length() > 250 ? msg.substring(0, 250) : msg;
+	}
+
 	//Cron job to send mailmagazine for non BBS users
 	public String sendMailMagSchedulerService() {
 		try {
@@ -791,6 +803,7 @@ public class MailMagazineService {
 					List<MailMagazineEmail> emailList = mailMagazineEmailRepository
 							.findPendingAndNotCompletedEmails(mailMagJobId);
 
+					boolean hadFailure = false;
 					for (MailMagazineEmail email : emailList) {
 						try {
 							emailService.sendNewsletterEmail(email.getEmail(), title, body, true);
@@ -802,9 +815,10 @@ public class MailMagazineService {
 							email.setSendDate(sendDate);
 							mailMagazineEmailRepository.save(email);
 						} catch (Exception e) {
+							hadFailure = true;
 							mailMagazineBody.setSendStatus(0);
 							mailMagazineBody.setJobStatus("STOPED");
-							mailMagazineBody.setJobRemark(e.getMessage());
+							mailMagazineBody.setJobRemark(shortRemark(e.getMessage()));
 							mailMagazineBody.setSendOutTime(currentDateTime);
 							mailmagazineBodyRepository.save(mailMagazineBody);
 							
@@ -814,6 +828,14 @@ public class MailMagazineService {
 						}
 
 					}
+					if (emailList.isEmpty() || hadFailure) {
+						mailMagazineBody.setSendStatus(0);
+						mailMagazineBody.setJobStatus("STOPED");
+						mailMagazineBody.setJobRemark(emailList.isEmpty() ? "No pending recipients for this mail magazine job" : "Some e-mails failed to send");
+						mailMagazineBody.setSendOutTime(currentDateTime);
+						mailmagazineBodyRepository.save(mailMagazineBody);
+						continue;
+					}
 					//updating mail mag job to 1
 					mail_job.setStatus(1);
 					mail_job.setSendDate(LocalDate.now());
@@ -822,7 +844,7 @@ public class MailMagazineService {
 					
 					mailMagazineBody.setSendStatus(0);
 					mailMagazineBody.setJobStatus("STOPED");
-					mailMagazineBody.setJobRemark(e.getMessage());
+					mailMagazineBody.setJobRemark(shortRemark(e.getMessage()));
 					mailMagazineBody.setSendOutTime(currentDateTime);
 					mailmagazineBodyRepository.save(mailMagazineBody);
 
@@ -898,7 +920,7 @@ public class MailMagazineService {
 					}
 				} catch (Exception e) {
 					mailMagazine.setSendstatus(0);
-					mailMagazine.setJobRemark(e.getMessage());
+					mailMagazine.setJobRemark(shortRemark(e.getMessage()));
 					mailMagazine.setJobStatus("STOPED");
 					mailMagazine.setSendtime(currentDateTime);
 					mailmagazineRepository.save(mailMagazine);

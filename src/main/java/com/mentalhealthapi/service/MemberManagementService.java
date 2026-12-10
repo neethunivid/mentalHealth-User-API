@@ -150,6 +150,24 @@ public class MemberManagementService {
 		}
 
 	 
+	 // Native queries return driver-specific types (TINYINT -> Integer, DATETIME -> Timestamp or LocalDateTime)
+	 private static Integer toInt(Object o) {
+		 if (o == null) return null;
+		 if (o instanceof Boolean) return ((Boolean) o) ? 1 : 0;
+		 return ((Number) o).intValue();
+	 }
+
+	 private static Byte toByte(Object o) {
+		 Integer v = toInt(o);
+		 return v == null ? null : v.byteValue();
+	 }
+
+	 private static Timestamp toTimestamp(Object o) {
+		 if (o == null) return null;
+		 if (o instanceof LocalDateTime) return Timestamp.valueOf((LocalDateTime) o);
+		 return (Timestamp) o;
+	 }
+
 	 public ApiListResponse<List<RemarkSearchResponse>> searchRemarks(RemarkSearchDTO request) {
 	        String remarkId = request.getRemarkid();
 	        String memberId = request.getMemberid();
@@ -159,7 +177,7 @@ public class MemberManagementService {
 
 	        try {
 	        	List<Object[]> searchResults;
-	        	if (remarkId==null && memberId==null && title==null && fromDate==null) {
+	        	if (remarkId==null && memberId==null && title==null && fromDate==null && toDate==null) {
 	        		searchResults = remarksRepository.getAllRemarks();
 	        	}
 	        	else {	        		
@@ -168,20 +186,20 @@ public class MemberManagementService {
 	            List<RemarkSearchResponse> responseList = new ArrayList<>();
 
 	            for (Object[] result : searchResults) {
-	            	Integer id = (Integer) result[0];
+	            	Integer id = toInt(result[0]);
 	            	String remark_no=(String) result[1];
-	            	Integer member = (Integer) result[2];
-	            	Byte normal = (Byte) result[3];
-	            	Byte anxiety = (Byte) result[4];
-	            	Byte blackmail = (Byte) result[5];
-	            	Byte other = (Byte) result[6];
-	            	Byte growingup = (Byte) result[7];
+	            	Integer member = toInt(result[2]);
+	            	Byte normal = toByte(result[3]);
+	            	Byte anxiety = toByte(result[4]);
+	            	Byte blackmail = toByte(result[5]);
+	            	Byte other = toByte(result[6]);
+	            	Byte growingup = toByte(result[7]);
 	            	String addition1 =(String)result[8];
 	            	String addition2 = (String) result[9];
 	            	 title = (String) result[10];
 	            	String text = (String) result[11];
-	            	Integer remarks = (Integer) result[12];
-	            	Timestamp date =(Timestamp) result[13];	            	
+	            	Integer remarks = toInt(result[12]);
+	            	Timestamp date = toTimestamp(result[13]);	            	
                     String name = (String) result[14];
                     String email_pc = (String) result[15];
                     String memberid = (String) result[16];
@@ -221,7 +239,8 @@ public class MemberManagementService {
 
 	            return new ApiListResponse<>(searchCount, "", responseList, totalCount);
 	        } catch (Exception e) {
-	            return new ApiListResponse<>(0, e.getMessage(), null, 0);
+	            // Surface the failure (controller returns 400) instead of looking like "0 results"
+	            throw new RuntimeException("Remark search failed: " + e.getMessage(), e);
 	        }
 	    }
 	 

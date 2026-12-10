@@ -72,7 +72,7 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
             "           WHEN :type = 'blackmail' THEN r.blackmail = 1 " +
             "           WHEN :type = 'other' THEN r.other = 1 " +
             "           WHEN :type = 'growingup' THEN r.growingup = 1 " +
-            "           WHEN :type = 'diary' THEN r.addition1 !='' and r.diary=1 " +
+            "           WHEN :type = 'diary' THEN r.diary = 1 " +
             "           WHEN :type = 'addition2' THEN r.addition2 !='' " +
             "           ELSE FALSE " +
             "      END " +
@@ -227,10 +227,12 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                 "AND (:title IS NULL OR " +
                 "   r.title LIKE %:title% OR " +
                 "   r.remark_no LIKE %:title% OR " +
-                "   CAST(r.id AS CHAR) LIKE %:title% " +
+                "   CAST(r.id AS CHAR) LIKE %:title% OR " +
+                "   r.text LIKE %:title% " +
                 ") " +
                 "AND (:fromDate IS NULL OR r.date >= :fromDate) " +
-                "AND (:toDate IS NULL OR r.date <= :toDate)", nativeQuery = true)
+                "AND (:toDate IS NULL OR r.date <= :toDate) " +
+                "ORDER BY r.date DESC, r.id DESC", nativeQuery = true)
         List<Object[]> searchRemarks(@Param("remarkId") String remarkId,
                                      @Param("memberId") String memberId,
                                      @Param("title") String title,
