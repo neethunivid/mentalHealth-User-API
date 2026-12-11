@@ -1118,6 +1118,9 @@ public class MemberService {
 		existingMember.setDeleteRequest(request.getDeleteRequest());
 		existingMember.setDate(request.getDate());
 		existingMember.setEmail_smart(request.getEmail_smart());
+		if (request.getIcon() != null && !request.getIcon().isEmpty()) {
+			existingMember.setIcon(request.getIcon());
+		}
 	}
 
 	private void updateMailmagazineUser(MemberRequest request, Member existingMember, Integer magSub1) {
@@ -1133,7 +1136,7 @@ public class MemberService {
 				}
 			} else if (magSub == 1) {
 				// Retrieve existing MailmagazineUser for the member
-				MailmagazineUser magUser = mailmagazineUserRepository.findByMember(existingMember.getMemberNo());
+				MailmagazineUser magUser = mailmagazineUserRepository.findByMember(existingMember.getId());
 
 				// If no existing MailmagazineUser is found, create a new instance
 				if (magUser == null) {
