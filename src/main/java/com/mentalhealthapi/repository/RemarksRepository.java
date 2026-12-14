@@ -223,7 +223,7 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                 "FROM remarks r JOIN member m ON " +
                 "m.id = r.member AND r.status=1 " +
                 "AND (:remarkId IS NULL OR r.id = :remarkId OR r.remark_no  LIKE %:remarkId%) " +
-                "AND (:memberId IS NULL OR r.member = :memberId OR m.memberid = :memberId) " +
+                "AND (:memberId IS NULL OR m.memberid = :memberId) " +
                 "AND (:title IS NULL OR " +
                 "   r.title LIKE %:title% OR " +
                 "   r.remark_no LIKE %:title% OR " +
