@@ -677,10 +677,10 @@ public class MemberService {
 			existingMember.setNamek(member.getNamek());
 		}
 		if (member.getName2() != null) {
-			existingMember.setNamek(member.getName2());
+			existingMember.setName2(member.getName2());
 		}
 		if (member.getNamek2() != null) {
-			existingMember.setNamek(member.getNamek2());
+			existingMember.setNamek2(member.getNamek2());
 		}
 		if (member.getMemberid() != null) {
 			existingMember.setMemberid(member.getMemberid());
