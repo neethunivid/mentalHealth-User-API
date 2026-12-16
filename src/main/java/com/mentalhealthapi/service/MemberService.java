@@ -734,6 +734,9 @@ public class MemberService {
 		if (member.getEmail_pc() != null) {
 			existingMember.setEmail_pc(member.getEmail_pc());
 		}
+		if(member.getEmail_mob() != null) {
+			existingMember.setEmail_mob(member.getEmail_mob());
+		}
 		if (member.getMailmagazine() != null) {
 			existingMember.setMailmagazine(member.getMailmagazine());
 		}
