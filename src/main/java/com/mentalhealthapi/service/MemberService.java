@@ -777,9 +777,10 @@ public class MemberService {
 
 		if (member.getMailmagazine() == 2) {
 			System.out.println(member.getId());
-			MailmagazineUser mid = mailmagazineUserRepository.findByMember(member.getId());
-			if (mid != null)
+			List<MailmagazineUser> magUsers = mailmagazineUserRepository.findAllByMember(member.getId());
+			for (MailmagazineUser mid : magUsers) {
 				mailmagazineUserRepository.deleteById(mid.getId());
+			}
 		} else if (member.getMailmagazine() == 1) {
 			MailmagazineUser mailUser = new MailmagazineUser();
 			mailUser.setMember(existingMember.getId());
@@ -854,8 +855,10 @@ public class MemberService {
 		// Update mailmagazineUser if necessary
 		if (request.getMailmagazine() != null && !MagSub.equals(request.getMailmagazine())) {
 			if (request.getMailmagazine() == 2) {
-				MailmagazineUser mid = mailmagazineUserRepository.findByMember(request.getId());
-				mailmagazineUserRepository.deleteById(mid.getId());
+				List<MailmagazineUser> magUsers = mailmagazineUserRepository.findAllByMember(request.getId());
+				for (MailmagazineUser mid : magUsers) {
+					mailmagazineUserRepository.deleteById(mid.getId());
+				}
 			} else if (request.getMailmagazine() == 1) {
 				MailmagazineUser mailUser = new MailmagazineUser();
 				mailUser.setEmail(existingMember.getEmail_pc());
@@ -871,9 +874,11 @@ public class MemberService {
 			MemberDeleted memDel = memberDeletedRepository.findByMember(existingMember.getId());
 
 			if (memDel != null && memDel.getMailmagazine() == 1) {
-				MailmagazineUser maguser = mailmagazineUserRepository.findByMember(existingMember.getId());
-				maguser.setStatus(2);
-				mailmagazineUserRepository.save(maguser);
+				List<MailmagazineUser> magUsers = mailmagazineUserRepository.findAllByMember(existingMember.getId());
+				for (MailmagazineUser maguser : magUsers) {
+					maguser.setStatus(2);
+					mailmagazineUserRepository.save(maguser);
+				}
 
 			}
 		}
@@ -1043,10 +1048,12 @@ public class MemberService {
 
 		// Delete member from member_deleted table if necessary
 		if (request.getStatus() == 3 || request.getStatus() == 5) {
-			MailmagazineUser maguser = mailmagazineUserRepository.findByMember(existingMember.getId());
-			if (maguser != null && maguser.getStatus() == 1) {
-				maguser.setStatus(2);
-				mailmagazineUserRepository.save(maguser);
+			List<MailmagazineUser> magUsers = mailmagazineUserRepository.findAllByMember(existingMember.getId());
+			for (MailmagazineUser maguser : magUsers) {
+				if (maguser.getStatus() == 1) {
+					maguser.setStatus(2);
+					mailmagazineUserRepository.save(maguser);
+				}
 			}
 		}
 		if (request.getStatus() == 3 || request.getStatus() == 5) {
@@ -1129,14 +1136,14 @@ public class MemberService {
 		Integer oldMagSub = magSub1;
 		if (oldMagSub != null && magSub.equals(oldMagSub) || !magSub.equals(oldMagSub)) {
 			if (magSub == 2) {
-				MailmagazineUser mid = mailmagazineUserRepository.findByMember(existingMember.getId());
-
-				if (mid != null) {
+				List<MailmagazineUser> magUsers = mailmagazineUserRepository.findAllByMember(existingMember.getId());
+				for (MailmagazineUser mid : magUsers) {
 					mailmagazineUserRepository.deleteById(mid.getId());
 				}
 			} else if (magSub == 1) {
-				// Retrieve existing MailmagazineUser for the member
-				MailmagazineUser magUser = mailmagazineUserRepository.findByMember(existingMember.getId());
+				// Retrieve existing MailmagazineUser for the member (safe when duplicates
+				// exist)
+				MailmagazineUser magUser = mailmagazineUserRepository.findFirstByMember(existingMember.getId());
 
 				// If no existing MailmagazineUser is found, create a new instance
 				if (magUser == null) {
@@ -1435,10 +1442,12 @@ public class MemberService {
 
 		// Deactivate mailmagazine user if active (same as updateMemberAdmin with status
 		// 5)
-		MailmagazineUser maguser = mailmagazineUserRepository.findByMember(membr.getId());
-		if (maguser != null && maguser.getStatus() == 1) {
-			maguser.setStatus(2);
-			mailmagazineUserRepository.save(maguser);
+		List<MailmagazineUser> magUsers = mailmagazineUserRepository.findAllByMember(membr.getId());
+		for (MailmagazineUser maguser : magUsers) {
+			if (maguser.getStatus() == 1) {
+				maguser.setStatus(2);
+				mailmagazineUserRepository.save(maguser);
+			}
 		}
 
 		// Insert into member_deleted table if not already present (same as
