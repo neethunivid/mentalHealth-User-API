@@ -164,7 +164,8 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                     "      END " +
                     "AND r.status = '1' AND r.remarks=0 " +
                     "AND (:title IS NULL OR r.title LIKE CONCAT('%', :title, '%') " +
-                    "OR r.text LIKE CONCAT('%', :title, '%')) " +
+                    "OR r.text LIKE CONCAT('%', :title, '%') " +
+                    "OR m.memberid LIKE CONCAT('%', :title, '%')) " +
 
                     "ORDER BY r.id DESC",                   
                     nativeQuery = true)
@@ -228,7 +229,8 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                 "   r.title LIKE %:title% OR " +
                 "   r.remark_no LIKE %:title% OR " +
                 "   CAST(r.id AS CHAR) LIKE %:title% OR " +
-                "   r.text LIKE %:title% " +
+                "   r.text LIKE %:title% OR " +
+                "   m.memberid LIKE %:title% " +
                 ") " +
                 "AND (:fromDate IS NULL OR r.date >= :fromDate) " +
                 "AND (:toDate IS NULL OR r.date <= :toDate) " +
@@ -246,7 +248,8 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                 "AND (:title IS NULL OR " +
                 "   r.title LIKE %:title% OR " +
                 "   r.remark_no LIKE %:title% OR " +
-                "   CAST(r.id AS CHAR) LIKE %:title% " +
+                "   CAST(r.id AS CHAR) LIKE %:title% OR " +
+                "   m.memberid LIKE %:title% " +
                 ") " +
                 "AND (:fromDate IS NULL OR r.date >= :fromDate) " +
                 "AND (:toDate IS NULL OR r.date <= :toDate)", nativeQuery = true)
