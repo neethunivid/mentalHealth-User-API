@@ -427,7 +427,7 @@ public class TreeService {
 	}
 
 	private void fetchChildRemarks(Integer parentId, List<RemarkResponseDTO> childRemarks) {
-		List<Object[]> directChildRemarks = remarkRepository.findByRemarksAndStatus(parentId, "1");
+		List<Object[]> directChildRemarks = remarkRepository.findByRemarksAndStatus(parentId, 1);
 		for (Object[] row : directChildRemarks) {
 			RemarkResponseDTO remark = new RemarkResponseDTO(
 					(Integer) row[0], // id

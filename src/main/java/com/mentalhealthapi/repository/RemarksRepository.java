@@ -164,7 +164,8 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                     "      END " +
                     "AND r.status = '1' AND r.remarks=0 " +
                     "AND (:title IS NULL OR r.title LIKE CONCAT('%', :title, '%') " +
-                    "OR r.text LIKE CONCAT('%', :title, '%')) " +
+                    "OR r.text LIKE CONCAT('%', :title, '%') " +
+                    "OR m.memberid LIKE CONCAT('%', :title, '%')) " +
 
                     "ORDER BY r.id DESC",                   
                     nativeQuery = true)
@@ -228,7 +229,8 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                 "   r.title LIKE %:title% OR " +
                 "   r.remark_no LIKE %:title% OR " +
                 "   CAST(r.id AS CHAR) LIKE %:title% OR " +
-                "   r.text LIKE %:title% " +
+                "   r.text LIKE %:title% OR " +
+                "   m.memberid LIKE %:title% " +
                 ") " +
                 "AND (:fromDate IS NULL OR r.date >= :fromDate) " +
                 "AND (:toDate IS NULL OR r.date <= :toDate) " +
@@ -246,7 +248,8 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                 "AND (:title IS NULL OR " +
                 "   r.title LIKE %:title% OR " +
                 "   r.remark_no LIKE %:title% OR " +
-                "   CAST(r.id AS CHAR) LIKE %:title% " +
+                "   CAST(r.id AS CHAR) LIKE %:title% OR " +
+                "   m.memberid LIKE %:title% " +
                 ") " +
                 "AND (:fromDate IS NULL OR r.date >= :fromDate) " +
                 "AND (:toDate IS NULL OR r.date <= :toDate)", nativeQuery = true)
@@ -290,10 +293,10 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
          
        //  List<RemarkResponseDTO> findByRemarksAndStatus(Integer integer, String status);
          
-         @Query("SELECT r.id, r.remarkNo, r.title, r.text, r.date, r.status,r.member,r.remarks, m.name, m.sex ,m.icon ,m.memberid " +
+         @Query("SELECT r.id, r.remarkNo, r.title, r.text, r.date, r.status, r.member, r.remarks, m.name, m.sex, m.icon, m.memberid " +
         	       "FROM Remarks r JOIN Member m ON r.member = m.id " +
         	       "WHERE r.remarks = :remarks AND r.status = :status")
-        	List<Object[]> findByRemarksAndStatus(@Param("remarks") Integer remarks, @Param("status") String status);
+        	List<Object[]> findByRemarksAndStatus(@Param("remarks") Integer remarks, @Param("status") Integer status);
          
          @Query(value = "SELECT COUNT(*) FROM remarks r " +
                  "JOIN member m ON r.member = m.memberno " +
