@@ -293,10 +293,10 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
          
        //  List<RemarkResponseDTO> findByRemarksAndStatus(Integer integer, String status);
          
-         @Query("SELECT r.id, r.remarkNo, r.title, r.text, r.date, r.status,r.member,r.remarks, m.name, m.sex ,m.icon ,m.memberid " +
+         @Query("SELECT r.id, r.remarkNo, r.title, r.text, r.date, r.status, r.member, r.remarks, m.name, m.sex, m.icon, m.memberid " +
         	       "FROM Remarks r JOIN Member m ON r.member = m.id " +
         	       "WHERE r.remarks = :remarks AND r.status = :status")
-        	List<Object[]> findByRemarksAndStatus(@Param("remarks") Integer remarks, @Param("status") String status);
+        	List<Object[]> findByRemarksAndStatus(@Param("remarks") Integer remarks, @Param("status") Integer status);
          
          @Query(value = "SELECT COUNT(*) FROM remarks r " +
                  "JOIN member m ON r.member = m.memberno " +
