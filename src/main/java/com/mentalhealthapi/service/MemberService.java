@@ -776,15 +776,13 @@ public class MemberService {
 		}
 		existingMember.setChangeDate(LocalDate.now());
 
-		System.out.println("smart email>>>" + existingMember.getEmail_smart().toString());
-
-		if (member.getMailmagazine() == 2) {
+		if (Integer.valueOf(2).equals(member.getMailmagazine())) {
 			System.out.println(member.getId());
 			List<MailmagazineUser> magUsers = mailmagazineUserRepository.findAllByMember(member.getId());
 			for (MailmagazineUser mid : magUsers) {
 				mailmagazineUserRepository.deleteById(mid.getId());
 			}
-		} else if (member.getMailmagazine() == 1) {
+		} else if (Integer.valueOf(1).equals(member.getMailmagazine())) {
 			MailmagazineUser mailUser = new MailmagazineUser();
 			mailUser.setMember(existingMember.getId());
 			mailUser.setEmail(existingMember.getEmail_pc());
