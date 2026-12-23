@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
@@ -307,7 +308,7 @@ public class TreeService {
 						int parentId = (int) row[0];
 						String memberIcon = row[10] != null ? row[10].toString() : null; // null-safe
 						String memberId = row[11] != null ? row[11].toString() : null; // unique memberid
-						int childCount = remarkRepository.findChildCount(type, parentId);
+						int childCount = remarkRepository.findChildCount(parentId);
 
 						return new TreeListDTO(
 								(int) row[0], // id
@@ -331,17 +332,28 @@ public class TreeService {
 	}
 
 	/**
-	 * Lists up to 15 recent matching remarks (including replies as individual
-	 * entries), ordered by ID descending.
+	 * Lists the 15 most recent matching parent remarks with their descendants.
 	 */
 	public List<TreeListDTO> recentList(MemberRemarkDTO request) {
 		List<Object[]> rows = remarkRepository.findRecentRemarksByType(request.getType());
 		if (rows == null || rows.isEmpty()) {
 			return Collections.emptyList();
 		}
-		return rows.stream()
-				.map(row -> mapRowToTreeListDTO(row, 0))
-				.collect(Collectors.toList());
+		Map<Integer, TreeListDTO> dtoMap = new java.util.LinkedHashMap<>();
+		for (Object[] row : rows) {
+			TreeListDTO dto = mapRowToTreeListDTO(row, 0);
+			dtoMap.put(dto.getId(), dto);
+		}
+		List<TreeListDTO> roots = new ArrayList<>();
+		for (TreeListDTO dto : dtoMap.values()) {
+			int parentId = dto.getParentId();
+			if (parentId != 0 && dtoMap.containsKey(parentId)) {
+				dtoMap.get(parentId).getChildren().add(dto);
+			} else {
+				roots.add(dto);
+			}
+		}
+		return roots;
 	}
 
 	private TreeListDTO mapRowToTreeListDTO(Object[] row, int childCount) {
@@ -441,7 +453,7 @@ public class TreeService {
 					(String) row[8], // memberName
 					(Integer) row[9], // memberSex
 					(String) row[10],
-			        (String) row[11]);
+					(String) row[11]);
 			childRemarks.add(remark);
 			fetchChildRemarks(remark.getId(), childRemarks);
 		}
