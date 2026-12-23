@@ -2,6 +2,8 @@ package com.mentalhealthapi.dto;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class TreeListDTO {
 	private int id;
@@ -16,6 +18,7 @@ public class TreeListDTO {
 	 private String memberIcon;
 	 private int count;
 	 private String memberId;
+	 private List<TreeListDTO> children = new ArrayList<>();
 	 
 	 public TreeListDTO(int id, String remarkNo, int ParentId, String title, String text, int remarks, LocalDateTime date,int memberid,String memberName,int count,String memberIcon,String memberId) {
 		 super();
@@ -109,5 +112,11 @@ public class TreeListDTO {
 	}
 	public void setMemberId(String memberId) {
 		this.memberId = memberId;
+	}
+	public List<TreeListDTO> getChildren() {
+		return children;
+	}
+	public void setChildren(List<TreeListDTO> children) {
+		this.children = children;
 	}
 }

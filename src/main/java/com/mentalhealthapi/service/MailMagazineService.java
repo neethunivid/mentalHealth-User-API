@@ -3,6 +3,7 @@ package com.mentalhealthapi.service;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -71,7 +72,7 @@ public class MailMagazineService {
 	public MailMagazineService(EntityManager entityManager, MailmagazineUserRepository mailmagazineUserRepository,
 			MailmagazineRepository mailmagazineRepository, MemberRepository memberRepository, EmailService emailService,
 			MailmagazineBodyRepository mailmagazineBodyRepository, MagUserRepository magUserRepository,
-			MailmagazineEmailRepository mailMagazineEmailRepository,MailMagJobRepository mailMagJobRepository) {
+			MailmagazineEmailRepository mailMagazineEmailRepository, MailMagJobRepository mailMagJobRepository) {
 		this.entityManager = entityManager;
 		this.emailService = emailService;
 		this.magUserRepository = magUserRepository;
@@ -80,7 +81,7 @@ public class MailMagazineService {
 		this.mailMagazineEmailRepository = mailMagazineEmailRepository;
 		this.mailmagazineRepository = mailmagazineRepository;
 		this.memberRepository = memberRepository;
-		this.mailMagJobRepository =mailMagJobRepository;
+		this.mailMagJobRepository = mailMagJobRepository;
 	}
 
 	public void processMailMagazine(MailMagazineDTO dto) {
@@ -99,40 +100,37 @@ public class MailMagazineService {
 				mailmagazineUserRepository.save(user);
 			} else {
 				MailmagazineUser user = mailmagazineUserRepository.findById(idVal)
-						.orElseThrow(() -> new RuntimeException("User not found")); 
+						.orElseThrow(() -> new RuntimeException("User not found"));
 				user.setMember(dto.getId());
 				mailmagazineUserRepository.save(user);
 			}
 		}
 	}
-	
+
 	public int checkMailMagUser(String emlPc, String emlMob) {
-	    boolean hasEmailPc = emlPc != null && !emlPc.isEmpty();
-	    boolean hasEmailMob = emlMob != null && !emlMob.isEmpty();
+		boolean hasEmailPc = emlPc != null && !emlPc.isEmpty();
+		boolean hasEmailMob = emlMob != null && !emlMob.isEmpty();
 
-	    if (hasEmailPc && hasEmailMob) {
-	        // Both emailPc and emailMob have values
-	    	MailmagazineUser user = mailmagazineUserRepository.findFirstByEmailOrEmailMob(emlPc, emlMob);
-	        return 0;  
-	    } else if (hasEmailPc) {
-	        // Only emailPc has a value
-	        MailmagazineUser user = mailmagazineUserRepository.findFirstByEmail(emlPc);
-	        if (user != null) {
-	            return user.getId();
-	        }
-	    } else if (hasEmailMob) {
-	        // Only emailMob has a value
-	        MailmagazineUser user = mailmagazineUserRepository.findFirstByEmailMob(emlMob);
-	        if (user != null) {
-	            return user.getId();
-	        }
-	    }
+		if (hasEmailPc && hasEmailMob) {
+			// Both emailPc and emailMob have values
+			MailmagazineUser user = mailmagazineUserRepository.findFirstByEmailOrEmailMob(emlPc, emlMob);
+			return 0;
+		} else if (hasEmailPc) {
+			// Only emailPc has a value
+			MailmagazineUser user = mailmagazineUserRepository.findFirstByEmail(emlPc);
+			if (user != null) {
+				return user.getId();
+			}
+		} else if (hasEmailMob) {
+			// Only emailMob has a value
+			MailmagazineUser user = mailmagazineUserRepository.findFirstByEmailMob(emlMob);
+			if (user != null) {
+				return user.getId();
+			}
+		}
 
-	    return 0;  // Default case: Neither emailPc nor emailMob has a value
+		return 0; // Default case: Neither emailPc nor emailMob has a value
 	}
-
-
-
 
 	public ApiListResponse<List<MailmagazineUser>> mailMagList(MailMagDTO request) {
 		try {
@@ -166,13 +164,13 @@ public class MailMagazineService {
 		List<Predicate> predicates = new ArrayList<>();
 
 		// Add conditions for email_pc and member status
-		if("email_pc".equals(request.getType())) {
-		predicates.add(criteriaBuilder.isNotNull(root.get("email")));
-		predicates.add(criteriaBuilder.equal(root.get("status"), 1));
-		predicates.add(criteriaBuilder.greaterThan(root.get("member"), 0));
-		predicates.add(criteriaBuilder.notEqual(root.get("email"), ""));
+		if ("email_pc".equals(request.getType())) {
+			predicates.add(criteriaBuilder.isNotNull(root.get("email")));
+			predicates.add(criteriaBuilder.equal(root.get("status"), 1));
+			predicates.add(criteriaBuilder.greaterThan(root.get("member"), 0));
+			predicates.add(criteriaBuilder.notEqual(root.get("email"), ""));
 		}
-		if("email_mob".equals(request.getType())) {
+		if ("email_mob".equals(request.getType())) {
 			predicates.add(criteriaBuilder.isNotNull(root.get("emailMob")));
 			predicates.add(criteriaBuilder.equal(root.get("status"), 1));
 			predicates.add(criteriaBuilder.greaterThan(root.get("member"), 0));
@@ -199,7 +197,8 @@ public class MailMagazineService {
 
 		TypedQuery<Object[]> typedQuery = entityManager.createQuery(criteriaQuery);
 
-		// Pagination is applied by the caller (mailMagList), not here, to avoid paging twice
+		// Pagination is applied by the caller (mailMagList), not here, to avoid paging
+		// twice
 		List<Object[]> results = typedQuery.getResultList();
 		List<MailmagazineUser> mailmagazineUsers = new ArrayList<>();
 
@@ -229,93 +228,90 @@ public class MailMagazineService {
 		return mailmagazineUsers;
 	}
 
-
-
 	public List<MailmagazineUser> findMailmagazineUsers2(MailMagDTO request) {
-	    CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
-	    CriteriaQuery<Object[]> criteriaQuery = criteriaBuilder.createQuery(Object[].class);
-	    Root<MailmagazineUser> root = criteriaQuery.from(MailmagazineUser.class);
+		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+		CriteriaQuery<Object[]> criteriaQuery = criteriaBuilder.createQuery(Object[].class);
+		Root<MailmagazineUser> root = criteriaQuery.from(MailmagazineUser.class);
 
 		Join<MailmagazineUser, Member> memberJoin = root.join("memberDetails");
-	    // Select the required fields using a multiselect
-	    criteriaQuery.multiselect(root.get("id"), root.get("email"), root.get("emailMob"), root.get("status"),
-	            root.get("date"), root.get("name"), root.get("emailSmart"),memberJoin.get("id"),memberJoin.get("name"),memberJoin.get("status"));
+		// Select the required fields using a multiselect
+		criteriaQuery.multiselect(root.get("id"), root.get("email"), root.get("emailMob"), root.get("status"),
+				root.get("date"), root.get("name"), root.get("emailSmart"), memberJoin.get("id"),
+				memberJoin.get("name"), memberJoin.get("status"));
 
-	    List<Predicate> predicates = new ArrayList<>();
+		List<Predicate> predicates = new ArrayList<>();
 
-	    // Add conditions for email_pc and member status
-	    if ("email_pc".equals(request.getType())) {
-	        predicates.add(criteriaBuilder.isNotNull(root.get("email")));
-	        predicates.add(criteriaBuilder.equal(root.get("status"), 1));
-	        predicates.add(criteriaBuilder.greaterThan(root.get("member"), 0));
-	        predicates.add(criteriaBuilder.notEqual(root.get("email"), ""));
-	    }
-	    if ("email_mob".equals(request.getType())) {
-	        predicates.add(criteriaBuilder.isNotNull(root.get("emailMob")));
-	        predicates.add(criteriaBuilder.equal(root.get("status"), 1));
-	        predicates.add(criteriaBuilder.greaterThan(root.get("member"), 0));
-	        predicates.add(criteriaBuilder.notEqual(root.get("emailMob"), ""));
-	    }
+		// Add conditions for email_pc and member status
+		if ("email_pc".equals(request.getType())) {
+			predicates.add(criteriaBuilder.isNotNull(root.get("email")));
+			predicates.add(criteriaBuilder.equal(root.get("status"), 1));
+			predicates.add(criteriaBuilder.greaterThan(root.get("member"), 0));
+			predicates.add(criteriaBuilder.notEqual(root.get("email"), ""));
+		}
+		if ("email_mob".equals(request.getType())) {
+			predicates.add(criteriaBuilder.isNotNull(root.get("emailMob")));
+			predicates.add(criteriaBuilder.equal(root.get("status"), 1));
+			predicates.add(criteriaBuilder.greaterThan(root.get("member"), 0));
+			predicates.add(criteriaBuilder.notEqual(root.get("emailMob"), ""));
+		}
 
-	    // Add a condition for name search in both mailmagazine_user and member
-	    if (request.getName() != null && !request.getName().isEmpty()) {
-	        Expression<String> nameExpression = criteriaBuilder.literal("%" + request.getName() + "%");
-	        predicates.add(criteriaBuilder.or(
-	                criteriaBuilder.like(root.get("name"), nameExpression),
-	                criteriaBuilder.like(memberJoin.get("name"), nameExpression),
-	                criteriaBuilder.like(memberJoin.get("name2"), nameExpression),
-	                criteriaBuilder.like(memberJoin.get("memberid"), nameExpression)
-	        ));
-	    }
+		// Add a condition for name search in both mailmagazine_user and member
+		if (request.getName() != null && !request.getName().isEmpty()) {
+			Expression<String> nameExpression = criteriaBuilder.literal("%" + request.getName() + "%");
+			predicates.add(criteriaBuilder.or(
+					criteriaBuilder.like(root.get("name"), nameExpression),
+					criteriaBuilder.like(memberJoin.get("name"), nameExpression),
+					criteriaBuilder.like(memberJoin.get("name2"), nameExpression),
+					criteriaBuilder.like(memberJoin.get("memberid"), nameExpression)));
+		}
 
-	    // Filter by email (same column as getTotalCountforActiveMailSubMember so counts stay consistent)
-	    if (request.getEmail() != null && !request.getEmail().trim().isEmpty()) {
-	        predicates.add(criteriaBuilder.like(root.get("email"), "%" + request.getEmail().trim() + "%"));
-	    }
+		// Filter by email (same column as getTotalCountforActiveMailSubMember so counts
+		// stay consistent)
+		if (request.getEmail() != null && !request.getEmail().trim().isEmpty()) {
+			predicates.add(criteriaBuilder.like(root.get("email"), "%" + request.getEmail().trim() + "%"));
+		}
 
 		predicates.add(criteriaBuilder.equal(memberJoin.get("status"), 1));
 
-	    criteriaQuery.where(predicates.toArray(new Predicate[0]));
+		criteriaQuery.where(predicates.toArray(new Predicate[0]));
 
-	    if ("id".equals(request.getSortField()) || "email".equals(request.getSortField())
-	            || "email_mob".equals(request.getSortField())) {
-	        if ("asc".equalsIgnoreCase(request.getSortOrder())) {
-	            criteriaQuery.orderBy(criteriaBuilder.asc(root.get(request.getSortField())));
-	        } else {
-	            criteriaQuery.orderBy(criteriaBuilder.desc(root.get(request.getSortField())));
-	        }
-	    } else if ("date".equals(request.getSortField())) {
-	        if ("asc".equalsIgnoreCase(request.getSortOrder())) {
-	            criteriaQuery.orderBy(
-	                    criteriaBuilder.asc(criteriaBuilder.function("YEAR", Integer.class,
-	                            root.get("date").as(java.sql.Date.class))),
-	                    criteriaBuilder.asc(criteriaBuilder.function("MONTH", Integer.class,
-	                            root.get("date").as(java.sql.Date.class))),
-	                    criteriaBuilder.asc(criteriaBuilder.function("DAY", Integer.class,
-	                            root.get("date").as(java.sql.Date.class)))
-	            );
-	        } else {
-	            criteriaQuery.orderBy(
-	                    criteriaBuilder.desc(criteriaBuilder.function("YEAR", Integer.class,
-	                            root.get("date").as(java.sql.Date.class))),
-	                    criteriaBuilder.desc(criteriaBuilder.function("MONTH", Integer.class,
-	                            root.get("date").as(java.sql.Date.class))),
-	                    criteriaBuilder.desc(criteriaBuilder.function("DAY", Integer.class,
-	                            root.get("date").as(java.sql.Date.class)))
-	            );
-	        }
-	    }
+		if ("id".equals(request.getSortField()) || "email".equals(request.getSortField())
+				|| "email_mob".equals(request.getSortField())) {
+			if ("asc".equalsIgnoreCase(request.getSortOrder())) {
+				criteriaQuery.orderBy(criteriaBuilder.asc(root.get(request.getSortField())));
+			} else {
+				criteriaQuery.orderBy(criteriaBuilder.desc(root.get(request.getSortField())));
+			}
+		} else if ("date".equals(request.getSortField())) {
+			if ("asc".equalsIgnoreCase(request.getSortOrder())) {
+				criteriaQuery.orderBy(
+						criteriaBuilder.asc(criteriaBuilder.function("YEAR", Integer.class,
+								root.get("date").as(java.sql.Date.class))),
+						criteriaBuilder.asc(criteriaBuilder.function("MONTH", Integer.class,
+								root.get("date").as(java.sql.Date.class))),
+						criteriaBuilder.asc(criteriaBuilder.function("DAY", Integer.class,
+								root.get("date").as(java.sql.Date.class))));
+			} else {
+				criteriaQuery.orderBy(
+						criteriaBuilder.desc(criteriaBuilder.function("YEAR", Integer.class,
+								root.get("date").as(java.sql.Date.class))),
+						criteriaBuilder.desc(criteriaBuilder.function("MONTH", Integer.class,
+								root.get("date").as(java.sql.Date.class))),
+						criteriaBuilder.desc(criteriaBuilder.function("DAY", Integer.class,
+								root.get("date").as(java.sql.Date.class))));
+			}
+		}
 
-	    TypedQuery<Object[]> typedQuery = entityManager.createQuery(criteriaQuery);
+		TypedQuery<Object[]> typedQuery = entityManager.createQuery(criteriaQuery);
 
-	    // Apply pagination
-	    typedQuery.setFirstResult(request.getPageNumber() * request.getPageSize());
-	    typedQuery.setMaxResults(request.getPageSize());
+		// Apply pagination
+		typedQuery.setFirstResult(request.getPageNumber() * request.getPageSize());
+		typedQuery.setMaxResults(request.getPageSize());
 
-	    List<Object[]> results = typedQuery.getResultList();
-	    List<MailmagazineUser> mailmagazineUsers = new ArrayList<>();
+		List<Object[]> results = typedQuery.getResultList();
+		List<MailmagazineUser> mailmagazineUsers = new ArrayList<>();
 
-	    for (Object[] result : results) {
+		for (Object[] result : results) {
 			MailmagazineUser mailmagazineUser = new MailmagazineUser();
 			mailmagazineUser.setId((Integer) result[0]);
 			mailmagazineUser.setEmail((String) result[1]);
@@ -340,15 +336,12 @@ public class MailMagazineService {
 			}
 
 			mailmagazineUsers.add(mailmagazineUser);
-            
+
 		}
 
-
-	    return mailmagazineUsers;
+		return mailmagazineUsers;
 	}
 
-	
-	
 	public List<MailmagazineUser> findMailmagazineUsers_working(MailMagDTO request) {
 		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 		CriteriaQuery<MailmagazineUser> criteriaQuery = criteriaBuilder.createQuery(MailmagazineUser.class);
@@ -364,14 +357,16 @@ public class MailMagazineService {
 
 		criteriaQuery.where(predicates.toArray(new Predicate[0]));
 
-//        // Add sorting based on the provided field and direction
-//        if ("id".equals(request.getSortField()) || "email".equals(request.getSortField()) || "email_mob".equals(request.getSortField())) {
-//            if ("asc".equalsIgnoreCase(request.getSortOrder())) {
-//                criteriaQuery.orderBy(criteriaBuilder.asc(root.get(request.getSortField())));
-//            } else {
-//                criteriaQuery.orderBy(criteriaBuilder.desc(root.get(request.getSortField())));
-//            }
-//        }
+		// // Add sorting based on the provided field and direction
+		// if ("id".equals(request.getSortField()) ||
+		// "email".equals(request.getSortField()) ||
+		// "email_mob".equals(request.getSortField())) {
+		// if ("asc".equalsIgnoreCase(request.getSortOrder())) {
+		// criteriaQuery.orderBy(criteriaBuilder.asc(root.get(request.getSortField())));
+		// } else {
+		// criteriaQuery.orderBy(criteriaBuilder.desc(root.get(request.getSortField())));
+		// }
+		// }
 
 		if ("id".equals(request.getSortField()) || "email".equals(request.getSortField())
 				|| "email_mob".equals(request.getSortField())) {
@@ -511,7 +506,6 @@ public class MailMagazineService {
 		TypedQuery<Long> typedQuery = entityManager.createQuery(countQuery);
 		return typedQuery.getSingleResult();
 	}
-
 
 	public long getTotalCountforActiveMailSubMember(MailMagDTO request, String type) {
 		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
@@ -725,29 +719,34 @@ public class MailMagazineService {
 
 		return mailmagazineRepository.save(request);
 	}
+
 	public MailMagazineBody registerMailmagazineBody(MailMagazineBody request) {
 		// request.setDate(new Date(System.currentTimeMillis()));
-		  request.setStatus(1);
-		  request.setJobStatus("PENDING");
-		  request.setJobRemark("");
+		request.setStatus(1);
+		request.setJobStatus("PENDING");
+		request.setJobRemark("");
 		return mailmagazineBodyRepository.save(request);
 	}
 
 	public List<Mailmagazine> findMailMagazine(MailMaganizeDTO request) {
 		PageRequest pageRequest = PageRequest.of(request.getPageNumber(), request.getPageSize());
 		byte nonValue = request.getNon();
-		return mailmagazineRepository.findByNonAndSendtimeOrderByidDesc(nonValue,pageRequest).getContent();
+		return mailmagazineRepository.findByNonAndSendtimeOrderByidDesc(nonValue, pageRequest).getContent();
 	}
+
 	/**
 	 * find total count of mailmagazine by non value
+	 * 
 	 * @return
 	 */
 	public Long countMailMagazine(MailMaganizeDTO request) {
 		return mailmagazineRepository.countByNon(request.getNon());
 	}
+
 	public List<MailMagazineBody> findMailmagazineByTheme() {
 		return mailmagazineBodyRepository.findAllToSend();
 	}
+
 	public Mailmagazine updateMail(Integer id, Mailmagazine mailmag) {
 		Mailmagazine existingMail = mailmagazineRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Mailmagazine not found with id: " + id));
@@ -770,23 +769,27 @@ public class MailMagazineService {
 		return existingMail;
 	}
 
-	/** job_remark is VARCHAR(255); a longer message makes the status update itself fail. */
+	/**
+	 * job_remark is VARCHAR(255); a longer message makes the status update itself
+	 * fail.
+	 */
 	private static String shortRemark(String msg) {
-		if (msg == null) return "";
+		if (msg == null)
+			return "";
 		return msg.length() > 250 ? msg.substring(0, 250) : msg;
 	}
 
-	//Cron job to send mailmagazine for non BBS users
+	// Cron job to send mailmagazine for non BBS users
 	public String sendMailMagSchedulerService() {
 		try {
 			int mailMagJobId = 0;
 			String title = "", body = "";
-			LocalDateTime currentDateTime = LocalDateTime.now();
+			LocalDateTime currentDateTime = LocalDateTime.now(ZoneOffset.UTC);
 			System.out.println("currentDateTime: " + currentDateTime);
 
 			List<MailMagazineBody> newslettersToSend = mailmagazineBodyRepository
 					.findPendingOrProcessingNewslettersToSend(currentDateTime);
-			//System.out.println("result s" + newslettersToSend);
+			// System.out.println("result s" + newslettersToSend);
 
 			for (MailMagazineBody mailMagazineBody : newslettersToSend) {
 				try {
@@ -798,7 +801,7 @@ public class MailMagazineService {
 					mailMagJobId = mailMagazineBody.getMailMagJobId();
 					title = mailMagazineBody.getSubject();
 					body = mailMagazineBody.getText();
-					
+
 					MailMagJob mail_job = mailMagJobRepository.findById(mailMagJobId).orElse(null);
 					List<MailMagazineEmail> emailList = mailMagazineEmailRepository
 							.findPendingAndNotCompletedEmails(mailMagJobId);
@@ -821,7 +824,7 @@ public class MailMagazineService {
 							mailMagazineBody.setJobRemark(shortRemark(e.getMessage()));
 							mailMagazineBody.setSendOutTime(currentDateTime);
 							mailmagazineBodyRepository.save(mailMagazineBody);
-							
+
 							System.err.println("Failed to send email to: " + email.getEmail());
 							// Set a custom status code to indicate failure
 							e.printStackTrace();
@@ -831,17 +834,19 @@ public class MailMagazineService {
 					if (emailList.isEmpty() || hadFailure) {
 						mailMagazineBody.setSendStatus(0);
 						mailMagazineBody.setJobStatus("STOPED");
-						mailMagazineBody.setJobRemark(emailList.isEmpty() ? "No pending recipients for this mail magazine job" : "Some e-mails failed to send");
+						mailMagazineBody
+								.setJobRemark(emailList.isEmpty() ? "No pending recipients for this mail magazine job"
+										: "Some e-mails failed to send");
 						mailMagazineBody.setSendOutTime(currentDateTime);
 						mailmagazineBodyRepository.save(mailMagazineBody);
 						continue;
 					}
-					//updating mail mag job to 1
+					// updating mail mag job to 1
 					mail_job.setStatus(1);
 					mail_job.setSendDate(LocalDate.now());
 					mailMagJobRepository.save(mail_job);
 				} catch (Exception e) {
-					
+
 					mailMagazineBody.setSendStatus(0);
 					mailMagazineBody.setJobStatus("STOPED");
 					mailMagazineBody.setJobRemark(shortRemark(e.getMessage()));
@@ -852,7 +857,6 @@ public class MailMagazineService {
 					return "Failed to send newsletters: sendMailMagSchedulerService";
 				}
 
-			
 				// Update the status of the mail magazine body
 				mailMagazineBody.setSendStatus(1);
 				mailMagazineBody.setJobStatus("COMPLETED");
@@ -867,7 +871,8 @@ public class MailMagazineService {
 			return "Failed to send newsletters: sendMailMagSchedulerService";
 		}
 	}
-	//Cron job to send mailmagazine for BBS users
+
+	// Cron job to send mailmagazine for BBS users
 	public String sendMailMagSchedulerServiceForBBS() {
 		try {
 			System.out.println("sendMailMagSchedulerServiceForBBS");
@@ -875,12 +880,12 @@ public class MailMagazineService {
 			LocalDate currentDate = LocalDate.now();
 			Date sendDate = Date.valueOf(currentDate);
 			String title = "", body = "";
-			LocalDateTime currentDateTime = LocalDateTime.now();
-			//System.out.println("currentDateTime: " + currentDateTime);
+			LocalDateTime currentDateTime = LocalDateTime.now(ZoneOffset.UTC);
+			// System.out.println("currentDateTime: " + currentDateTime);
 			List<Mailmagazine> mailMagToSend = mailmagazineRepository
 					.findByStatusAndTextNotNullAndSendStatusAndSendTimeLessThanEqualOrderByDateAsc(1, 0,
 							currentDateTime);
-			//System.out.println("mail mag" + mailMagToSend);
+			// System.out.println("mail mag" + mailMagToSend);
 
 			for (Mailmagazine mailMagazine : mailMagToSend) {
 				try {
@@ -910,7 +915,6 @@ public class MailMagazineService {
 							}
 						}
 
-			
 						// Update the status of the mail magazine body
 						mailMagazine.setSendstatus(1);
 						mailMagazine.setJobRemark("COMPLETED");
@@ -938,98 +942,101 @@ public class MailMagazineService {
 
 	public Map<String, Object> nonuserlist(MailMaganizeDTO request) {
 		PageRequest pageRequest = PageRequest.of(request.getPageNumber(), request.getPageSize());
-		Map<String, Object> response=new HashMap<>();
+		Map<String, Object> response = new HashMap<>();
 		Optional<Mailmagazine> mailmagazineOptional = mailmagazineRepository.findById(request.getMailmagId());
 		Page<Object[]> maillist = null;
-		
-		//Page<Object[]> maillist2 = null;
-		if (mailmagazineOptional.isPresent()) {
-		    Mailmagazine mailmagazine = mailmagazineOptional.get();
-		    List<MailMagUserList> mailmagUserList = new ArrayList<>();
-		    
-		    if (mailmagazine.getNon()==0) {
-		    	if(mailmagazine.getType()==1) {		    	 
-		    	 maillist = mailmagazineUserRepository.getAllBbsListWithCount(pageRequest);
-		    	
-		    	}
-		    	if(mailmagazine.getType()==2) {		    	 
-			    	 maillist = mailmagazineUserRepository.getAllBbsMobListWithCount(pageRequest);
-			   
-		    	}
-				for (Object[] data : maillist.getContent()) {
-							    		MailMagUserList dto = new MailMagUserList();
-							            dto.setId((int) data[0]);
-							            dto.setDate((Date) data[1]);
-							            dto.setEmail((String) data[2]);
-							            dto.setName((String) data[3]);
-							            dto.setMemberid((String) data[4]);
-							            mailmagUserList.add(dto);
-		    	}
-		    	 response.put("data", mailmagUserList);
-		    	 response.put("count", (long) mailmagUserList.size());
-		    	return response;
-		    }
-		    if (mailmagazine.getNon()==1) {
-		    	 if (mailmagazine.getType()==1) {
-		    	 maillist = mailmagazineUserRepository.getAllGeneralListWithCount(pageRequest);	
-		    	 }
-		    	 if (mailmagazine.getType()==2) {
-			    	 maillist = mailmagazineUserRepository.getAllGeneralMobListWithCount(pageRequest);	
-			    	 }
 
-					 for (Object[] data : maillist.getContent()) {
-							MailMagUserList dto = new MailMagUserList();
-				            dto.setId((int) data[0]);
-				            dto.setDate((Date) data[1]);
-				            dto.setEmail((String) data[2]);
-				            dto.setName((String) data[3]);
-				            dto.setMemberid((String) data[4]);
-							mailmagUserList.add(dto);
-		        }
-		   
-		    	 response.put("data", mailmagUserList);
-				 response.put("count", (long) mailmagUserList.size());
-		    	 return response;
-		    }
+		// Page<Object[]> maillist2 = null;
+		if (mailmagazineOptional.isPresent()) {
+			Mailmagazine mailmagazine = mailmagazineOptional.get();
+			List<MailMagUserList> mailmagUserList = new ArrayList<>();
+
+			if (mailmagazine.getNon() == 0) {
+				if (mailmagazine.getType() == 1) {
+					maillist = mailmagazineUserRepository.getAllBbsListWithCount(pageRequest);
+
+				}
+				if (mailmagazine.getType() == 2) {
+					maillist = mailmagazineUserRepository.getAllBbsMobListWithCount(pageRequest);
+
+				}
+				for (Object[] data : maillist.getContent()) {
+					MailMagUserList dto = new MailMagUserList();
+					dto.setId((int) data[0]);
+					dto.setDate((Date) data[1]);
+					dto.setEmail((String) data[2]);
+					dto.setName((String) data[3]);
+					dto.setMemberid((String) data[4]);
+					mailmagUserList.add(dto);
+				}
+				response.put("data", mailmagUserList);
+				response.put("count", (long) mailmagUserList.size());
+				return response;
+			}
+			if (mailmagazine.getNon() == 1) {
+				if (mailmagazine.getType() == 1) {
+					maillist = mailmagazineUserRepository.getAllGeneralListWithCount(pageRequest);
+				}
+				if (mailmagazine.getType() == 2) {
+					maillist = mailmagazineUserRepository.getAllGeneralMobListWithCount(pageRequest);
+				}
+
+				for (Object[] data : maillist.getContent()) {
+					MailMagUserList dto = new MailMagUserList();
+					dto.setId((int) data[0]);
+					dto.setDate((Date) data[1]);
+					dto.setEmail((String) data[2]);
+					dto.setName((String) data[3]);
+					dto.setMemberid((String) data[4]);
+					mailmagUserList.add(dto);
+				}
+
+				response.put("data", mailmagUserList);
+				response.put("count", (long) mailmagUserList.size());
+				return response;
+			}
 		} else {
 			throw new ResourceNotFoundException("Mailmagazine not found with id: " + request.getMailmagId());
 		}
-		
+
 		return null;
 	}
 
 	public String deletemailmaguser(Integer id) {
-	    try {
-	        Mailmagazine existingMailUser = mailmagazineRepository.findById(id)
-	                .orElseThrow(() -> new ResourceNotFoundException("Mailmagazine not found with id: " + id));
+		try {
+			Mailmagazine existingMailUser = mailmagazineRepository.findById(id)
+					.orElseThrow(() -> new ResourceNotFoundException("Mailmagazine not found with id: " + id));
 
-	        mailmagazineRepository.deleteById(id);
-	        magUserRepository.deleteByMailmagazine(id);
-	        return "Deleted successfully";
-	    } catch (ResourceNotFoundException e) {
-	        return "Mailmagazine not found with id: " + id;
-	    } catch (Exception e) {
-	        return "An error occurred while deleting the Mailmagazine.";
-	    }
+			mailmagazineRepository.deleteById(id);
+			magUserRepository.deleteByMailmagazine(id);
+			return "Deleted successfully";
+		} catch (ResourceNotFoundException e) {
+			return "Mailmagazine not found with id: " + id;
+		} catch (Exception e) {
+			return "An error occurred while deleting the Mailmagazine.";
+		}
 	}
+
 	public String deletemailmagBody(Integer id) {
-	    try {
-	        MailMagazineBody existingMailUser = mailmagazineBodyRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Mailmagazinebody not found with id: " + id));
+		try {
+			MailMagazineBody existingMailUser = mailmagazineBodyRepository.findById(id)
+					.orElseThrow(() -> new ResourceNotFoundException("Mailmagazinebody not found with id: " + id));
 
-	        mailmagazineBodyRepository.deleteById(id);
-	       
-	        return "Deleted successfully";
-	    } catch (ResourceNotFoundException e) {
-	        return "Mailmagazinebody not found with id: " + id;
-	    } catch (Exception e) {
-	        return "An error occurred while deleting the Mailmagazinebody.";
-	    }
+			mailmagazineBodyRepository.deleteById(id);
+
+			return "Deleted successfully";
+		} catch (ResourceNotFoundException e) {
+			return "Mailmagazinebody not found with id: " + id;
+		} catch (Exception e) {
+			return "An error occurred while deleting the Mailmagazinebody.";
+		}
 	}
+
 	public MailMagazineBody updateMailMagBody(Integer id, MailMagazineBody magBody) {
 		MailMagazineBody existingMailBody = mailmagazineBodyRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("MailmagazineBody not found with id: " + id));
-		  Integer updatedMailMagJobId = magBody.getMailMagJobId();
-		  Integer updatedMailMagStatus = magBody.getSendStatus();
+		Integer updatedMailMagJobId = magBody.getMailMagJobId();
+		Integer updatedMailMagStatus = magBody.getSendStatus();
 		if (magBody.getSubject() != null) {
 			existingMailBody.setSubject(magBody.getSubject());
 		}
@@ -1048,97 +1055,97 @@ public class MailMagazineService {
 		if (magBody.getSendOutTime() != null) {
 			existingMailBody.setSendOutTime(magBody.getSendOutTime());
 		}
-		
-		if (updatedMailMagJobId!=null) {
+
+		if (updatedMailMagJobId != null) {
 			existingMailBody.setMailMagJobId(magBody.getMailMagJobId());
 		}
 
 		return mailmagazineBodyRepository.save(existingMailBody);
 
 	}
+
 	public List<ResponseList> getTopic(String type) {
-        List<Object[]> mailMagJobs = mailMagJobRepository.getTopic(type);
+		List<Object[]> mailMagJobs = mailMagJobRepository.getTopic(type);
 
-        if (mailMagJobs == null || mailMagJobs.isEmpty()) {
-            // Handle the situation when the list is null or empty
-            return Collections.emptyList(); 
-        }
+		if (mailMagJobs == null || mailMagJobs.isEmpty()) {
+			// Handle the situation when the list is null or empty
+			return Collections.emptyList();
+		}
 
-        // Perform the mapping from Object[] to ResponseList
-        List<ResponseList> responseList = mailMagJobs.stream()
-                .map(mailMagJob -> {
-                    ResponseList response = new ResponseList();
-                    response.setId((Integer) mailMagJob[0]); 
-                    response.setName((String) mailMagJob[1]); 
-                    return response;
-                })
-                .collect(Collectors.toList());
+		// Perform the mapping from Object[] to ResponseList
+		List<ResponseList> responseList = mailMagJobs.stream()
+				.map(mailMagJob -> {
+					ResponseList response = new ResponseList();
+					response.setId((Integer) mailMagJob[0]);
+					response.setName((String) mailMagJob[1]);
+					return response;
+				})
+				.collect(Collectors.toList());
 
-        return responseList;
-    }
+		return responseList;
+	}
 
 	@Transactional
 	public String sendMagazine(SendMagDTO request) {
 		Mailmagazine mailMagazine = mailmagazineRepository.findById(request.getMagId()).orElse(null);
 		if (mailMagazine == null) {
-            return "Mail magazine id not found";
-        }
-		//this.deleteUsersByMailMagazineId(request.getMagId());
+			return "Mail magazine id not found";
+		}
+		// this.deleteUsersByMailMagazineId(request.getMagId());
 		magUserRepository.deleteByMailmagazine(request.getMagId());
-		
-		for (Integer userId : request.getUserIds()) {
-            if (!isPushed(userId, request.getMagId())) {
-                if (request.isSendNow()) {
-                    sendMagNow(userId, request.getMagId());
-                } else {
-                	MagUser user = new MagUser();
-                    user.setMailmagazine(mailMagazine.getId());
-                    user.setMailmagazineUser(userId);
-                    user.setSendtime(request.getSendTime());
-                   
-                    magUserRepository.save(user);
-                }
-            }
-        }
-		 //UPDATING MAILMAGAZINE TABLE
-		if (request.isSendNow()) {
-            mailMagazine.setSendStatus(1);
-            mailMagazine.setSendTime(LocalDateTime.now());
-        } else {
-            mailMagazine.setSendStatus(0);
-            mailMagazine.setSendTime(request.getSendTime());
-        }
-        mailmagazineRepository.save(mailMagazine);
-		
-		 return "Sucessfully Created";
-	}
 
-	
+		for (Integer userId : request.getUserIds()) {
+			if (!isPushed(userId, request.getMagId())) {
+				if (request.isSendNow()) {
+					sendMagNow(userId, request.getMagId());
+				} else {
+					MagUser user = new MagUser();
+					user.setMailmagazine(mailMagazine.getId());
+					user.setMailmagazineUser(userId);
+					user.setSendtime(request.getSendTime());
+
+					magUserRepository.save(user);
+				}
+			}
+		}
+		// UPDATING MAILMAGAZINE TABLE
+		if (request.isSendNow()) {
+			mailMagazine.setSendStatus(1);
+			mailMagazine.setSendTime(LocalDateTime.now());
+		} else {
+			mailMagazine.setSendStatus(0);
+			mailMagazine.setSendTime(request.getSendTime());
+		}
+		mailmagazineRepository.save(mailMagazine);
+
+		return "Sucessfully Created";
+	}
 
 	private boolean isPushed(Integer userId, Integer magId) {
 		MagUser user = magUserRepository.findByMailmagazineAndMailmagazineUser(magId, userId);
-	        return user != null;
+		return user != null;
 	}
 
 	private void sendMagNow(Integer userId, Integer magId) {
 		Mailmagazine mailMagazine = mailmagazineRepository.findById(magId).orElse(null);
 		MailmagazineUser user = mailmagazineUserRepository.findById(userId).orElse(null);
-		if(mailMagazine==null || user==null) {
-			return ;
+		if (mailMagazine == null || user == null) {
+			return;
 		}
-		String email =user.getEmail();
-		if(mailMagazine.getType()==2) {
+		String email = user.getEmail();
+		if (mailMagazine.getType() == 2) {
 			email = user.getEmailMob();
 		}
-		if(email==null) return;
+		if (email == null)
+			return;
 		String subject = mailMagazine.getTitle();
-		String body="";
-		if (mailMagazine.getType()==1) {
+		String body = "";
+		if (mailMagazine.getType() == 1) {
 			body = mailMagazine.getText();
-		}else if (mailMagazine.getType()==2) {
+		} else if (mailMagazine.getType() == 2) {
 			body = mailMagazine.getTextMob();
 		}
-		
+
 		emailService.sendMaganizeMail(email, subject, body);
 		MagUser maguser = new MagUser();
 		maguser.setMailmagazine(mailMagazine.getId());
@@ -1147,10 +1154,8 @@ public class MailMagazineService {
 		maguser.setSendtime(LocalDateTime.now());
 		maguser.setSent(LocalDateTime.now());
 		magUserRepository.save(maguser);
-		
-		
-	}
 
+	}
 
 	public String editTopic(Integer id, String topic) {
 		MailMagJob existingTopic = mailMagJobRepository.findById(id).orElse(null);
@@ -1158,7 +1163,7 @@ public class MailMagazineService {
 			return "Mail Magazine id not found";
 		}
 		existingTopic.setTopic(topic);
-		mailMagJobRepository.save(existingTopic);				
+		mailMagJobRepository.save(existingTopic);
 		return "Updated successfully";
 	}
 
@@ -1171,7 +1176,8 @@ public class MailMagazineService {
 	public List<MagUser> getMagUsersByMailMagazine(Integer mailmagazine) {
         return magUserRepository.findByMailmagazine(mailmagazine);
     }
-	public Long countMailMagazine(Integer mailmagazine)
+
+public Long countMailMagazine(Integer mailmagazine)
 	{
 		return magUserRepository.countByMailmagazine(mailmagazine);
 	}

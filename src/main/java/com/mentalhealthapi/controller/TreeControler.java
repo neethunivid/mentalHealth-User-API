@@ -80,8 +80,7 @@ public class TreeControler {
 	}
 
 	/**
-	 * Lists up to 15 recent matching remarks (including replies as individual
-	 * entries), ordered by ID descending.
+	 * Lists the 15 most recent matching parent remarks with their descendants.
 	 */
 	@PostMapping("/tree/recent")
 	@PreAuthorize("hasAuthority('USER') or hasAuthority('ADMIN')")
