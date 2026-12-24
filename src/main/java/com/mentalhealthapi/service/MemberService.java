@@ -4,7 +4,9 @@ import java.io.FileWriter;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -777,10 +779,19 @@ public class MemberService {
 		existingMember.setChangeDate(LocalDate.now());
 
 		if (Integer.valueOf(2).equals(member.getMailmagazine())) {
-			System.out.println(member.getId());
-			List<MailmagazineUser> magUsers = mailmagazineUserRepository.findAllByMember(member.getId());
+			List<MailmagazineUser> magUsers = new ArrayList<>(
+					mailmagazineUserRepository.findAllByMember(existingMember.getId()));
+			if (StringUtils.hasText(existingMember.getEmail_pc())) {
+				magUsers.addAll(mailmagazineUserRepository.findAllByEmail(existingMember.getEmail_pc()));
+			}
+			if (StringUtils.hasText(existingMember.getEmail_mob())) {
+				magUsers.addAll(mailmagazineUserRepository.findAllByEmailMob(existingMember.getEmail_mob()));
+			}
+			Set<Integer> deletedIds = new HashSet<>();
 			for (MailmagazineUser mid : magUsers) {
-				mailmagazineUserRepository.deleteById(mid.getId());
+				if (deletedIds.add(mid.getId())) {
+					mailmagazineUserRepository.deleteById(mid.getId());
+				}
 			}
 		} else if (Integer.valueOf(1).equals(member.getMailmagazine())) {
 			MailmagazineUser mailUser = new MailmagazineUser();

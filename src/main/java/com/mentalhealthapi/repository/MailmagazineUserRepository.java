@@ -14,7 +14,11 @@ public interface MailmagazineUserRepository extends JpaRepository<MailmagazineUs
 
 	MailmagazineUser findByEmailOrEmailMob(String emlPc, String emlMob);
 
+	List<MailmagazineUser> findAllByEmail(String email);
+
 	MailmagazineUser findFirstByEmail(String email);
+
+	List<MailmagazineUser> findAllByEmailMob(String emailMob);
 
 	MailmagazineUser findFirstByEmailMob(String emailMob);
 
