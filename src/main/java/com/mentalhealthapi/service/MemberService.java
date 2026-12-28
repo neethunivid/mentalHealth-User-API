@@ -190,7 +190,9 @@ public class MemberService {
 		// Add search conditions based on the request parameters
 		if (request.getName() != null && request.getName() != "") {
 
-			predicates.add(cb.like(root.get("name"), "%" + request.getName() + "%"));
+			Predicate namePredicate = cb.like(root.get("name"), "%" + request.getName() + "%");
+			Predicate name2Predicate = cb.like(root.get("name2"), "%" + request.getName() + "%");
+			predicates.add(cb.or(namePredicate, name2Predicate));
 		}
 		if (request.getMemberid() != null && request.getMemberid() != "") {
 
@@ -223,14 +225,16 @@ public class MemberService {
 
 			predicates.add(cb.equal(root.get("ngMember"), request.getNgMember()));
 		}
-		if (request.getWithdrawList() == false) {
-			Predicate statusNotEqual3 = cb.notEqual(root.get("status"), 3);
-			Predicate statusNotEqual5 = cb.notEqual(root.get("status"), 5);
-			predicates.add(cb.and(statusNotEqual3, statusNotEqual5));
-		} else {
-			Predicate statusEqual3 = cb.equal(root.get("status"), 3);
-			Predicate statusEqual5 = cb.equal(root.get("status"), 5);
-			predicates.add(cb.and(statusEqual3, statusEqual5));
+		if (request.getStatus() == null) {
+			if (Boolean.TRUE.equals(request.getWithdrawList())) {
+				Predicate statusEqual3 = cb.equal(root.get("status"), 3);
+				Predicate statusEqual5 = cb.equal(root.get("status"), 5);
+				predicates.add(cb.or(statusEqual3, statusEqual5));
+			} else {
+				Predicate statusNotEqual3 = cb.notEqual(root.get("status"), 3);
+				Predicate statusNotEqual5 = cb.notEqual(root.get("status"), 5);
+				predicates.add(cb.and(statusNotEqual3, statusNotEqual5));
+			}
 		}
 		predicates.add(cb.equal(root.get("role"), "USER"));
 		// Apply the predicates to the query
@@ -271,7 +275,9 @@ public class MemberService {
 		// Add search conditions based on the request parameters
 		if (request.getName() != null) {
 
-			predicates.add(cb.like(root.get("name"), "%" + request.getName() + "%"));
+			Predicate namePredicate = cb.like(root.get("name"), "%" + request.getName() + "%");
+			Predicate name2Predicate = cb.like(root.get("name2"), "%" + request.getName() + "%");
+			predicates.add(cb.or(namePredicate, name2Predicate));
 		}
 		if (request.getMemberid() != null) {
 
@@ -293,10 +299,6 @@ public class MemberService {
 
 			predicates.add(cb.equal(root.get("email_pc"), request.getEmail_pc()));
 		}
-		if (request.getStatus() != null) {
-
-			predicates.add(cb.equal(root.get("status"), request.getStatus()));
-		}
 		if (request.getNgMember() != null) {
 
 			predicates.add(cb.equal(root.get("ngMember"), request.getNgMember()));
@@ -305,14 +307,14 @@ public class MemberService {
 
 			predicates.add(cb.equal(root.get("status"), request.getStatus()));
 		} else {
-			if (request.getWithdrawList() == false) {
+			if (Boolean.TRUE.equals(request.getWithdrawList())) {
+				Predicate statusEqual3 = cb.equal(root.get("status"), 3);
+				Predicate statusEqual5 = cb.equal(root.get("status"), 5);
+				predicates.add(cb.or(statusEqual3, statusEqual5));
+			} else {
 				Predicate statusNotEqual3 = cb.notEqual(root.get("status"), 3);
 				Predicate statusNotEqual5 = cb.notEqual(root.get("status"), 5);
 				predicates.add(cb.and(statusNotEqual3, statusNotEqual5));
-			} else {
-				Predicate statusEqual3 = cb.equal(root.get("status"), 3);
-				Predicate statusEqual5 = cb.equal(root.get("status"), 5);
-				predicates.add(cb.and(statusEqual3, statusEqual5));
 			}
 		}
 		predicates.add(cb.equal(root.get("role"), "USER"));
@@ -804,7 +806,7 @@ public class MemberService {
 			mailmagazineRepository.save(mailUser);
 		}
 		Member memberUpdated = memberRepository.save(existingMember);
-		String[] cc = { "vanisree.co", "neethu@nivid.co" };
+		String[] cc = { "vanisree@nivid.co", "neethu@nivid.co" };
 
 		// Sending mail to user
 		if (memberUpdated.getEmail_pc() != null)

@@ -27,7 +27,7 @@ public interface MemberRepository extends JpaRepository<Member, Integer> {
 			+ "ORDER BY m.change_date DESC", nativeQuery = true)
     List<Object[]> getMemberAndDeletedInfoByStatus();
 	
-	@Query("SELECT m, md FROM Member m JOIN MemberDeleted md ON m.memberno = md.memberno where m.role='USER' and m.memberno=md.member ORDER BY m.id ASC")
+	@Query("SELECT m, md FROM Member m JOIN MemberDeleted md ON m.memberno = md.memberno where m.role='USER' and m.memberno=md.member ORDER BY m.date DESC")
 	Page<Object[]> getMemberAndDeletedInfo(Pageable pageable);
 	
 	@Query(value = "SELECT COUNT(m) FROM Member m JOIN MemberDeleted md ON m.memberno = md.memberno where m.role='USER' and m.memberno=md.member")
