@@ -184,7 +184,7 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                     "           ELSE FALSE " +
                     "      END " +
                                 "    AND r.status = '1' AND r.remarks = 0 " +
-                                "    ORDER BY r.id DESC LIMIT 15 " +
+                                "    ORDER BY r.id DESC LIMIT :pageSize OFFSET :offset " +
                                 "), remark_tree AS ( " +
                                 "    SELECT id, id AS root_id FROM recent_parents " +
                                 "    UNION ALL " +
@@ -199,7 +199,8 @@ public interface RemarksRepository extends JpaRepository<Remarks, Integer> {
                                 "JOIN member m ON r.member = m.memberno " +
                                 "ORDER BY rt.root_id DESC, r.id ASC",
                     nativeQuery = true)
-     List<Object[]> findRecentRemarksByType(@Param("type") String type);
+        List<Object[]> findRecentRemarksByType(@Param("type") String type, @Param("pageSize") int pageSize,
+                                @Param("offset") int offset);
 
      @Query(value = "WITH RECURSIVE child_tree AS ( " +
              "    SELECT r.id, r.remarks " +

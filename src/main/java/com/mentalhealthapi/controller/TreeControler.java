@@ -80,14 +80,15 @@ public class TreeControler {
 	}
 
 	/**
-	 * Lists the 15 most recent matching parent remarks with their descendants.
+	 * Lists a page of the most recent matching parent remarks with their descendants.
 	 */
 	@PostMapping("/tree/recent")
 	@PreAuthorize("hasAuthority('USER') or hasAuthority('ADMIN')")
 	public ResponseEntity<ApiListResponse<List<TreeListDTO>>> recentList(@RequestBody MemberRemarkDTO request) {
 		try {
 			List<TreeListDTO> result = treeService.recentList(request);
-			ApiListResponse<List<TreeListDTO>> response = new ApiListResponse<>(1, null, result, (long) result.size());
+			Long count = treeService.getCountOfFilteredMembers(request);
+			ApiListResponse<List<TreeListDTO>> response = new ApiListResponse<>(1, null, result, count);
 			return ResponseEntity.ok(response);
 		} catch (IllegalArgumentException e) {
 			ApiListResponse<List<TreeListDTO>> response = new ApiListResponse<>(0, e.getMessage(), null, 0);
