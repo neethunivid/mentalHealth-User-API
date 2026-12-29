@@ -335,25 +335,17 @@ public class TreeService {
 	 * Lists the 15 most recent matching parent remarks with their descendants.
 	 */
 	public List<TreeListDTO> recentList(MemberRemarkDTO request) {
-		List<Object[]> rows = remarkRepository.findRecentRemarksByType(request.getType());
+		int page = Math.max(request.getPage(), 0);
+		int size = request.getSize() > 0 ? request.getSize() : 15;
+		Pageable pageable = PageRequest.of(page, size);
+		List<Object[]> rows = remarkRepository.findRecentRemarksByType(request.getType(), size,
+				(int) pageable.getOffset());
 		if (rows == null || rows.isEmpty()) {
 			return Collections.emptyList();
 		}
-		Map<Integer, TreeListDTO> dtoMap = new java.util.LinkedHashMap<>();
-		for (Object[] row : rows) {
-			TreeListDTO dto = mapRowToTreeListDTO(row, 0);
-			dtoMap.put(dto.getId(), dto);
-		}
-		List<TreeListDTO> roots = new ArrayList<>();
-		for (TreeListDTO dto : dtoMap.values()) {
-			int parentId = dto.getParentId();
-			if (parentId != 0 && dtoMap.containsKey(parentId)) {
-				dtoMap.get(parentId).getChildren().add(dto);
-			} else {
-				roots.add(dto);
-			}
-		}
-		return roots;
+		return rows.stream()
+				.map(row -> mapRowToTreeListDTO(row, 0))
+				.collect(Collectors.toList());
 	}
 
 	private TreeListDTO mapRowToTreeListDTO(Object[] row, int childCount) {
