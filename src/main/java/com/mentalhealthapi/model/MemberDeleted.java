@@ -84,8 +84,8 @@ public class MemberDeleted {
 	 @Column(name="change_cause",columnDefinition = "VARCHAR(255)")
 	 private String changeCause;
 	 
-	 @Column(columnDefinition = "TEXT")
-	    private String reasonLeaving;
+	 @Column(name="reason_leaving", columnDefinition = "TEXT")
+	    private String reason;
 	 
 	 @Column(columnDefinition = "tinyint")
 	    private Integer status;
@@ -291,12 +291,12 @@ public class MemberDeleted {
 		this.changeCause = changeCause;
 	}
 
-	public String getReasonLeaving() {
-		return reasonLeaving;
+	public String getReason() {
+		return reason;
 	}
 
-	public void setReasonLeaving(String reasonLeaving) {
-		this.reasonLeaving = reasonLeaving;
+	public void setReason(String reason) {
+		this.reason = reason;
 	}
 
 	public Integer getStatus() {
