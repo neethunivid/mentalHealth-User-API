@@ -40,6 +40,7 @@ public class EmailService {
         // Create the MIME message
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setFrom("MHAdmin <neethutestkp@gmail.com>");
 
         // Set recipient, subject, and email content
         helper.setTo(recipientEmail);
@@ -121,6 +122,7 @@ public class EmailService {
 
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setFrom("MHAdmin <neethutestkp@gmail.com>");
         helper.setTo("remitha@nivid.co");
         // helper.setTo(to);
         helper.setBcc(cc);
@@ -149,6 +151,7 @@ public class EmailService {
     public void sendNewsletterEmail(String recipientEmail, String subject, String body, boolean isHtml) {
         try {
             MimeMessageHelper messageHelper = new MimeMessageHelper(mailSender.createMimeMessage(), true);
+            messageHelper.setFrom("MHAdmin <neethutestkp@gmail.com>");
             messageHelper.setTo(recipientEmail);
             messageHelper.setCc(new String[] { "mnewton@ops.net", "neethu@nivid.co", "nqg18080@nifty.com" });
             messageHelper.setSubject(subject);
@@ -169,7 +172,7 @@ public class EmailService {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message);
         try {
-            helper.setFrom("MHAdmin <MHAdmin>");
+            helper.setFrom("MHAdmin <neethutestkp@gmail.com>");
             helper.setTo(to);
             helper.setCc(new String[] { "mnewton@ops.net", "nqg18080@nifty.com", "neethu@nivid.co" });
             helper.setSubject(subject);
@@ -186,6 +189,7 @@ public class EmailService {
 
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setFrom("MHAdmin <neethutestkp@gmail.com>");
         helper.setTo("bijila@nivid.co");
         // helper.setTo(to);
         helper.setBcc(cc);
@@ -198,6 +202,7 @@ public class EmailService {
             throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setFrom("MHAdmin <neethutestkp@gmail.com>");
 
         // Set recipient, subject, and email content
         // helper.setTo(recipientEmail);
@@ -243,6 +248,7 @@ public class EmailService {
             throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setFrom("MHAdmin <neethutestkp@gmail.com>");
 
         // Set recipient, subject, and email content
         // helper.setTo(recipientEmail);
@@ -267,6 +273,7 @@ public class EmailService {
     public void sendReservationCancelMail(ReservationDetails resdet) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setFrom("MHAdmin <neethutestkp@gmail.com>");
 
         // Set recipient, subject, and email content
         // helper.setTo(recipientEmail);
@@ -289,6 +296,7 @@ public class EmailService {
     public void sendDiagnoseEmail(String recipientEmail, String subject, String body, boolean isHtml) {
         try {
             MimeMessageHelper messageHelper = new MimeMessageHelper(mailSender.createMimeMessage(), true);
+            messageHelper.setFrom("MHAdmin <neethutestkp@gmail.com>");
             messageHelper.setTo(recipientEmail);
             messageHelper.setSubject(subject);
             messageHelper.setText(body, isHtml);
@@ -315,6 +323,7 @@ public class EmailService {
 
         try {
             MimeMessageHelper messageHelper = new MimeMessageHelper(mailSender.createMimeMessage(), true);
+            messageHelper.setFrom("MHAdmin <neethutestkp@gmail.com>");
             messageHelper.setTo(to);
             messageHelper.setSubject(subject);
             messageHelper.setText(body.toString(), false);
@@ -361,6 +370,7 @@ public class EmailService {
         mailData.append("TEL:06-6809-1211 FAX:06-6809-1233 \n \n");
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setFrom("MHAdmin <neethutestkp@gmail.com>");
         helper.setTo("bijila@nivid.co");
         helper.setSubject(subject);
         helper.setText(mailData.toString());
@@ -430,6 +440,7 @@ public class EmailService {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper messageHelper = new MimeMessageHelper(message, true);
+            messageHelper.setFrom("MHAdmin <neethutestkp@gmail.com>");
             messageHelper.setTo(to);
             messageHelper.setSubject(subject);
             messageHelper.setText(mailData.toString(), false);
@@ -492,6 +503,7 @@ public class EmailService {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper messageHelper = new MimeMessageHelper(message, true);
+            messageHelper.setFrom("MHAdmin <neethutestkp@gmail.com>");
             messageHelper.setTo(to);
             messageHelper.setSubject(subject);
             messageHelper.setBcc(cc);
@@ -520,6 +532,7 @@ public class EmailService {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper messageHelper = new MimeMessageHelper(message, true);
+            messageHelper.setFrom("MHAdmin <neethutestkp@gmail.com>");
             messageHelper.setTo(to);
             messageHelper.setSubject(subject);
             messageHelper.setBcc(cc);
@@ -569,6 +582,7 @@ public class EmailService {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper messageHelper = new MimeMessageHelper(message, true);
+            messageHelper.setFrom("MHAdmin <neethutestkp@gmail.com>");
             messageHelper.setTo(to);
             messageHelper.setSubject(subject);
             // messageHelper.setBcc(cc);
