@@ -1452,6 +1452,7 @@ public class MemberService {
 		// Update member status
 		member.setStatus(5);
 		member.setChangeDate(LocalDate.now());
+		member.setDate(LocalDate.now());
 		Member membr = memberRepository.save(member);
 
 		// Deactivate mailmagazine user if active (same as updateMemberAdmin with status
