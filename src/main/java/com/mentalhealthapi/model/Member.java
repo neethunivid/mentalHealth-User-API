@@ -13,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "member")
@@ -58,6 +59,8 @@ public class Member {
 		private String speech_title;
 		private String message;
 		private String icon;
+		@Transient
+		private String deletedReason;
 
 		public String getName() {
 			return name;
@@ -416,6 +419,14 @@ public class Member {
 	}
 	public void setIcon(String icon) {
 		this.icon = icon;
+	}
+
+	public String getDeletedReason() {
+		return deletedReason;
+	}
+
+	public void setDeletedReason(String deletedReason) {
+		this.deletedReason = deletedReason;
 	}
 
 

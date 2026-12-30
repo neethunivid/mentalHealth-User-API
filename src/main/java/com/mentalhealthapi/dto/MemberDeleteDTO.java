@@ -7,7 +7,7 @@ public class MemberDeleteDTO {
 	private String memberId;
 	private String password;
     private String email_pc;
-    private String reasonLeaving;
+	private String reason;
 	public int getId() {
 		return id;
 	}
@@ -26,11 +26,11 @@ public class MemberDeleteDTO {
 	public void setEmail_pc(String email_pc) {
 		this.email_pc = email_pc;
 	}
-	public String getReasonLeaving() {
-		return reasonLeaving;
+	public String getReason() {
+		return reason;
 	}
-	public void setReasonLeaving(String reasonLeaving) {
-		this.reasonLeaving = reasonLeaving;
+	public void setReason(String reason) {
+		this.reason = reason;
 	}
 	public String getPassword() {
 		return password;

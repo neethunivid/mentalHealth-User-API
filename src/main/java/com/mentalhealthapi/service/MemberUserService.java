@@ -47,7 +47,7 @@ public class MemberUserService {
 			md.setNamek(m.getNamek());
 			md.setAddress2(m.getAddress2());
 			md.setDob(m.getDob());
-			md.setReasonLeaving(request.getReasonLeaving());
+			md.setReason(request.getReason());
 			md.setStatus(1);
 			md.setRemoveStatus(2);
 			md.setStatus2(1);

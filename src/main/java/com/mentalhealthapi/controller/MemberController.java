@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 
@@ -289,9 +290,17 @@ public class MemberController {
 
     @DeleteMapping("/member/{id}")
     @PreAuthorize("hasAuthority('USER') or hasAuthority('ADMIN')")
-    public ResponseEntity<ApiResponse<Member>> deleteMember(@PathVariable("id") Integer memberId){
+    public ResponseEntity<ApiResponse<Member>> deleteMember(
+            @PathVariable("id") Integer memberId,
+            @RequestBody(required = false) Map<String, Object> request,
+            @RequestParam(required = false) String reason){
     	try {
-    		 Member result= memberService.deleteMember(memberId);
+    		 String cancellationReason = reason;
+    		 if (cancellationReason == null && request != null) {
+    			 Object bodyReason = request.get("reason");
+    			 cancellationReason = bodyReason != null ? String.valueOf(bodyReason) : null;
+    		 }
+    		 Member result= memberService.deleteMember(memberId, cancellationReason);
              ApiResponse<Member> response = new ApiResponse<>(1, null, result);
              return ResponseEntity.ok(response);
     		
