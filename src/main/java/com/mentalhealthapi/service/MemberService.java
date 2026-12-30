@@ -456,7 +456,7 @@ public class MemberService {
 		member.setMob(request.getMob());
 		member.setTel(request.getTel());
 		member.setWorkplace(request.getWorkplace());
-		member.setHowfound(request.getHowfound());
+		member.setHowfound(request.getHowfound() != null ? request.getHowfound() : "");
 		member.setEmail_pc(request.getEmail_pc());
 		member.setEmail_mob(request.getEmail_mob());
 		member.setMailmagazine(request.getMailmagazine());
@@ -562,7 +562,7 @@ public class MemberService {
 		member.setMob(request.getMob());
 		member.setTel(request.getTel());
 		member.setWorkplace(request.getWorkplace());
-		member.setHowfound(request.getHowfound());
+		member.setHowfound(request.getHowfound() != null ? request.getHowfound() : "");
 		member.setEmail_pc(request.getEmail_pc());
 		member.setEmail_mob(request.getEmail_mob());
 		member.setMailmagazine(request.getMailmagazine());

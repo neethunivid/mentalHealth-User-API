@@ -36,14 +36,17 @@ import com.opencsv.exceptions.CsvValidationException;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import org.springframework.stereotype.Service;
+
 @Service
 public class FileUploadService {
 	private UploadsRepository uploadsRepository;
 	private ResourceLoader rs;
 	private MailMagJobRepository mailMagJobRepository;
 	private MailmagazineEmailRepository mailMagazineEmailRepository;
+
 	@Autowired
-	public FileUploadService(UploadsRepository uploadsRepository,ResourceLoader rs,MailMagJobRepository mailMagJobRepositor,
+	public FileUploadService(UploadsRepository uploadsRepository, ResourceLoader rs,
+			MailMagJobRepository mailMagJobRepositor,
 			MailmagazineEmailRepository mailMagazineEmailRepository) {
 		this.uploadsRepository = uploadsRepository;
 		this.rs = rs;
@@ -93,9 +96,8 @@ public class FileUploadService {
 
 			String fileName = StringUtils.cleanPath(multipartFile.getOriginalFilename());
 			long size = multipartFile.getSize();
-			
-		
-			String filecode = FileUploadUtils.saveFile(fileName, multipartFile,rs);
+
+			String filecode = FileUploadUtils.saveFile(fileName, multipartFile, rs);
 
 			// return new ResponseEntity<>(response, HttpStatus.OK);
 			// Create a new instance of Uploads
@@ -126,47 +128,49 @@ public class FileUploadService {
 		}
 		return resource;
 	}
+
 	public Uploads getFileName(Long id) {
 		return uploadsRepository.getById(id);
 	}
 
-	public String uploadExcel(MultipartFile file, String topic, String type,String format) {
-	    try {
-	    	 if (checkTopicExists(topic) > 0) {
-	    		 return "Error topic already exist";
-	    	 }
-	    	 String fileName = file.getOriginalFilename();
-	    	 String filecode = FileUploadUtils.saveExcelFile(fileName, file,rs);
-	        // Save data to the database
-	        MailMagJob mailMagJob = new MailMagJob();
-	        mailMagJob.setFileName(filecode);
-	        mailMagJob.setTopic(topic);
-	        mailMagJob.setType(type);
-	        mailMagJob.setDate(LocalDateTime.now());
-	        MailMagJob mailMag = mailMagJobRepository.save(mailMagJob);
-	        Integer mailmagId=mailMag.getId();
-	        int saved;
-	        try {
-	        	if ("csv".equals(format)) {
-	        		saved = this.csvParser(filecode, mailmagId, type);
-	        	} else {
-	        		saved = this.excelParser(filecode, mailmagId, type);
-	        	}
-	        } catch (Exception e) {
-	        	mailMagJobRepository.delete(mailMag);
-	        	throw new IllegalArgumentException("Could not read the uploaded file: " + e.getMessage());
-	        }
-	        if (saved == 0) {
-	        	mailMagJobRepository.delete(mailMag);
-	        	throw new IllegalArgumentException("No valid e-mail addresses found in the file. Expected column 1: name, column 2: e-mail.");
-	        }
-	        return "File uploaded and data saved successfully. (" + saved + " addresses)";
-	    } catch (IOException e) {
-	        return "Error uploading file: " + e.getMessage();
-	    }
+	public String uploadExcel(MultipartFile file, String topic, String type, String format) {
+		try {
+			if (checkTopicExists(topic) > 0) {
+				return "Error topic already exist";
+			}
+			String fileName = file.getOriginalFilename();
+			String filecode = FileUploadUtils.saveExcelFile(fileName, file, rs);
+			// Save data to the database
+			MailMagJob mailMagJob = new MailMagJob();
+			mailMagJob.setFileName(filecode);
+			mailMagJob.setTopic(topic);
+			mailMagJob.setType(type);
+			mailMagJob.setDate(LocalDateTime.now());
+			System.out.print(mailMagJob);
+			MailMagJob mailMag = mailMagJobRepository.save(mailMagJob);
+			Integer mailmagId = mailMag.getId();
+			int saved;
+			try {
+				if ("csv".equals(format)) {
+					saved = this.csvParser(filecode, mailmagId, type);
+				} else {
+					saved = this.excelParser(filecode, mailmagId, type);
+				}
+			} catch (Exception e) {
+				mailMagJobRepository.delete(mailMag);
+				throw new IllegalArgumentException("Could not read the uploaded file: " + e.getMessage());
+			}
+			if (saved == 0) {
+				mailMagJobRepository.delete(mailMag);
+				throw new IllegalArgumentException(
+						"No valid e-mail addresses found in the file. Expected column 1: name, column 2: e-mail.");
+			}
+			return "File uploaded and data saved successfully. (" + saved + " addresses)";
+		} catch (IOException e) {
+			return "Error uploading file: " + e.getMessage();
+		}
 	}
-	
-	
+
 	public int excelParser(String uploadFilePath, int mailMagId, String type) throws Exception {
 		int saved = 0;
 		DataFormatter formatter = new DataFormatter();
@@ -185,7 +189,7 @@ public class FileUploadService {
 		}
 		return saved;
 	}
-	
+
 	public int csvParser(String uploadFilePath, int mailMagId, String type) throws Exception {
 		int saved = 0;
 		try (CSVReader reader = new CSVReader(new java.io.InputStreamReader(new FileInputStream(uploadFilePath),
@@ -205,7 +209,10 @@ public class FileUploadService {
 		return saved;
 	}
 
-	/** Saves one recipient; skips blank rows and rows without a valid-looking e-mail (e.g. header row). */
+	/**
+	 * Saves one recipient; skips blank rows and rows without a valid-looking e-mail
+	 * (e.g. header row).
+	 */
 	public boolean saveMailId(String name, String email, int mailMagId) {
 		if (email == null || !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
 			return false;
@@ -221,8 +228,7 @@ public class FileUploadService {
 	}
 
 	public int checkTopicExists(String topic) {
-        return mailMagJobRepository.countByTopic(topic);
-    }
-
+		return mailMagJobRepository.countByTopic(topic);
+	}
 
 }
