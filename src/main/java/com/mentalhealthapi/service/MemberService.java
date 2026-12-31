@@ -1285,16 +1285,15 @@ public class MemberService {
 				deletedMember.setRemarks_initial(member1.getRemarks_initial());
 				deletedMember.setJoinDate(member1.getJoinDate());
 				deletedMember.setChangeDate(member1.getChangeDate());
-				deletedMember.setChangeCause(member1.getChangeCause());
+				deletedMember.setChangeCause(reason != null ? reason : member1.getChangeCause());
 				deletedMember.setDate(member1.getDate());
 				deletedMember.setEmailSmart(member1.getEmail_smart());
 				deletedMember.setDateEffect(LocalDateTime.now());
-				deletedMember.setReason(reason);
 				memberDeletedRepository.save(deletedMember);
 			}
 
 		} else if (StringUtils.hasText(reason)) {
-			memDel.setReason(reason);
+			memDel.setChangeCause(reason);
 			memberDeletedRepository.save(memDel);
 		}
 	}
@@ -1362,11 +1361,12 @@ public class MemberService {
 			Member member = (Member) objects[0];
 			MemberDeleted memberDeleted = (MemberDeleted) objects[1];
 
-			String deletedReason = memberDeleted.getReason();
-			member.setDeletedReason(deletedReason);
+			String deletedReason = memberDeleted.getReasonLeaving(); // Assuming 'reasonLeaving' is the property for the
+																		// deleted reason
 
 			Map<String, Object> jsonObject = new HashMap<>();
 			jsonObject.put("member", member);
+			jsonObject.put("deletedReason", deletedReason);
 
 			resultList.add(jsonObject);
 		}
@@ -1394,7 +1394,7 @@ public class MemberService {
 		for (Object[] objects : memberAndDeletedInfo) {
 			Member member = (Member) objects[0];
 			RemarksInitial ri = (RemarksInitial) objects[1];
-			String title = ri.getTitle();
+			String title = ri.getTitle(); // Assuming 'reasonLeaving' is the property for the deleted reason
 			Map<String, Object> jsonObject = new HashMap<>();
 			jsonObject.put("member", member);
 			jsonObject.put("remark", ri);
@@ -1465,6 +1465,7 @@ public class MemberService {
 		member.setStatus(5);
 		member.setChangeDate(LocalDate.now());
 		member.setDate(LocalDate.now());
+		member.setChangeCause(reason);
 		Member membr = memberRepository.save(member);
 
 		// Deactivate mailmagazine user if active (same as updateMemberAdmin with status
