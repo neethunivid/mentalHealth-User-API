@@ -289,9 +289,12 @@ public class MemberController {
 
     @DeleteMapping("/member/{id}")
     @PreAuthorize("hasAuthority('USER') or hasAuthority('ADMIN')")
-    public ResponseEntity<ApiResponse<Member>> deleteMember(@PathVariable("id") Integer memberId){
+    public ResponseEntity<ApiResponse<Member>> deleteMember(
+            @PathVariable("id") Integer memberId,
+            @RequestBody(required = false) Map<String, String> request){
     	try {
-    		 Member result= memberService.deleteMember(memberId);
+            String reason = request != null ? request.get("reason") : null;
+            Member result = memberService.deleteMember(memberId, reason);
              ApiResponse<Member> response = new ApiResponse<>(1, null, result);
              return ResponseEntity.ok(response);
     		

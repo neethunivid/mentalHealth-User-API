@@ -1250,6 +1250,10 @@ public class MemberService {
 	}
 
 	private void deleteMemberFromDeletedTable(Member existingMember) {
+		deleteMemberFromDeletedTable(existingMember, null);
+	}
+
+	private void deleteMemberFromDeletedTable(Member existingMember, String reason) {
 		MemberDeleted memDel = memberDeletedRepository.findByMember(existingMember.getId());
 
 		if (memDel == null) {
@@ -1281,13 +1285,16 @@ public class MemberService {
 				deletedMember.setRemarks_initial(member1.getRemarks_initial());
 				deletedMember.setJoinDate(member1.getJoinDate());
 				deletedMember.setChangeDate(member1.getChangeDate());
-				deletedMember.setChangeCause(member1.getChangeCause());
+				deletedMember.setChangeCause(reason != null ? reason : member1.getChangeCause());
 				deletedMember.setDate(member1.getDate());
 				deletedMember.setEmailSmart(member1.getEmail_smart());
 				deletedMember.setDateEffect(LocalDateTime.now());
 				memberDeletedRepository.save(deletedMember);
 			}
 
+		} else if (StringUtils.hasText(reason)) {
+			memDel.setChangeCause(reason);
+			memberDeletedRepository.save(memDel);
 		}
 	}
 
@@ -1446,6 +1453,11 @@ public class MemberService {
 
 	@Transactional
 	public Member deleteMember(int memberId) {
+		return deleteMember(memberId, null);
+	}
+
+	@Transactional
+	public Member deleteMember(int memberId, String reason) {
 		// Retrieve member
 		Member member = memberRepository.findById(memberId).orElseThrow(() -> new RuntimeException("Member not found"));
 
@@ -1453,6 +1465,7 @@ public class MemberService {
 		member.setStatus(5);
 		member.setChangeDate(LocalDate.now());
 		member.setDate(LocalDate.now());
+		member.setChangeCause(reason);
 		Member membr = memberRepository.save(member);
 
 		// Deactivate mailmagazine user if active (same as updateMemberAdmin with status
@@ -1467,7 +1480,7 @@ public class MemberService {
 
 		// Insert into member_deleted table if not already present (same as
 		// updateMemberAdmin with status 5)
-		deleteMemberFromDeletedTable(membr);
+		deleteMemberFromDeletedTable(membr, reason);
 
 		String[] cc = { "vanisree@nivid.co", "neethu@nivid.co" };
 		String recipientEmail = StringUtils.hasText(membr.getEmail_pc()) ? membr.getEmail_pc() : membr.getEmail_mob();
