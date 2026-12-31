@@ -1250,10 +1250,6 @@ public class MemberService {
 	}
 
 	private void deleteMemberFromDeletedTable(Member existingMember) {
-		deleteMemberFromDeletedTable(existingMember, null);
-	}
-
-	private void deleteMemberFromDeletedTable(Member existingMember, String reason) {
 		MemberDeleted memDel = memberDeletedRepository.findByMember(existingMember.getId());
 
 		if (memDel == null) {
@@ -1289,13 +1285,9 @@ public class MemberService {
 				deletedMember.setDate(member1.getDate());
 				deletedMember.setEmailSmart(member1.getEmail_smart());
 				deletedMember.setDateEffect(LocalDateTime.now());
-				deletedMember.setReason(reason);
 				memberDeletedRepository.save(deletedMember);
 			}
 
-		} else if (StringUtils.hasText(reason)) {
-			memDel.setReason(reason);
-			memberDeletedRepository.save(memDel);
 		}
 	}
 
@@ -1362,11 +1354,12 @@ public class MemberService {
 			Member member = (Member) objects[0];
 			MemberDeleted memberDeleted = (MemberDeleted) objects[1];
 
-			String deletedReason = memberDeleted.getReason();
-			member.setDeletedReason(deletedReason);
+			String deletedReason = memberDeleted.getReasonLeaving(); // Assuming 'reasonLeaving' is the property for the
+																		// deleted reason
 
 			Map<String, Object> jsonObject = new HashMap<>();
 			jsonObject.put("member", member);
+			jsonObject.put("deletedReason", deletedReason);
 
 			resultList.add(jsonObject);
 		}
@@ -1394,7 +1387,7 @@ public class MemberService {
 		for (Object[] objects : memberAndDeletedInfo) {
 			Member member = (Member) objects[0];
 			RemarksInitial ri = (RemarksInitial) objects[1];
-			String title = ri.getTitle();
+			String title = ri.getTitle(); // Assuming 'reasonLeaving' is the property for the deleted reason
 			Map<String, Object> jsonObject = new HashMap<>();
 			jsonObject.put("member", member);
 			jsonObject.put("remark", ri);
@@ -1453,11 +1446,6 @@ public class MemberService {
 
 	@Transactional
 	public Member deleteMember(int memberId) {
-		return deleteMember(memberId, null);
-	}
-
-	@Transactional
-	public Member deleteMember(int memberId, String reason) {
 		// Retrieve member
 		Member member = memberRepository.findById(memberId).orElseThrow(() -> new RuntimeException("Member not found"));
 
@@ -1479,7 +1467,7 @@ public class MemberService {
 
 		// Insert into member_deleted table if not already present (same as
 		// updateMemberAdmin with status 5)
-		deleteMemberFromDeletedTable(membr, reason);
+		deleteMemberFromDeletedTable(membr);
 
 		String[] cc = { "vanisree@nivid.co", "neethu@nivid.co" };
 		String recipientEmail = StringUtils.hasText(membr.getEmail_pc()) ? membr.getEmail_pc() : membr.getEmail_mob();
