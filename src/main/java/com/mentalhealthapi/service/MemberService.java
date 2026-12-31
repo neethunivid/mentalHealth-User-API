@@ -738,7 +738,7 @@ public class MemberService {
 		if (member.getEmail_pc() != null) {
 			existingMember.setEmail_pc(member.getEmail_pc());
 		}
-		if(member.getEmail_mob() != null) {
+		if (member.getEmail_mob() != null) {
 			existingMember.setEmail_mob(member.getEmail_mob());
 		}
 		if (member.getMailmagazine() != null) {
@@ -1277,19 +1277,22 @@ public class MemberService {
 				deletedMember.setAddress2(member1.getAddress2());
 				deletedMember.setAddress3(member1.getAddress3());
 				deletedMember.setTel(member1.getTel());
-				deletedMember.setWorkplace(member1.getWorkplace());
-				deletedMember.setMob(member1.getMob());
-				deletedMember.setHowfound(member1.getHowfound());
-				deletedMember.setEmailPc(member1.getEmail_pc());
+				deletedMember.setWorkplace(member1.getWorkplace() != null ? member1.getWorkplace() : "");
+				deletedMember.setMob(member1.getMob() != null ? member1.getMob() : "");
+				deletedMember.setHowfound(member1.getHowfound() != null ? member1.getHowfound() : "");
+				deletedMember.setEmailPc(member1.getEmail_pc() != null ? member1.getEmail_pc() : "");
+				deletedMember.setEmailMob(member1.getEmail_mob() != null ? member1.getEmail_mob() : "");
 				deletedMember.setMailmagazine(member1.getMailmagazine());
 				deletedMember.setRemarks_initial(member1.getRemarks_initial());
 				deletedMember.setJoinDate(member1.getJoinDate());
 				deletedMember.setChangeDate(member1.getChangeDate());
-				deletedMember.setChangeCause(member1.getChangeCause());
+				deletedMember.setChangeCause(member1.getChangeCause() != null ? member1.getChangeCause() : "");
 				deletedMember.setDate(member1.getDate());
 				deletedMember.setEmailSmart(member1.getEmail_smart());
 				deletedMember.setDateEffect(LocalDateTime.now());
-				deletedMember.setReason(reason);
+				deletedMember.setStatus2(0);
+				deletedMember.setRemoveStatus(0);
+				deletedMember.setReason(reason != null ? reason : "");
 				memberDeletedRepository.save(deletedMember);
 			}
 
