@@ -1286,20 +1286,14 @@ public class MemberService {
 				deletedMember.setRemarks_initial(member1.getRemarks_initial());
 				deletedMember.setJoinDate(member1.getJoinDate());
 				deletedMember.setChangeDate(member1.getChangeDate());
-<<<<<<< HEAD
+				deletedMember.setChangeCause(reason != null ? reason : member1.getChangeCause());
 				deletedMember.setChangeCause(member1.getChangeCause() != null ? member1.getChangeCause() : "");
 				deletedMember.setDate(member1.getDate());
 				deletedMember.setEmailSmart(member1.getEmail_smart());
 				deletedMember.setDateEffect(LocalDateTime.now());
 				deletedMember.setStatus2(0);
 				deletedMember.setRemoveStatus(0);
-				deletedMember.setReason(reason != null ? reason : "");
-=======
-				deletedMember.setChangeCause(reason != null ? reason : member1.getChangeCause());
-				deletedMember.setDate(member1.getDate());
-				deletedMember.setEmailSmart(member1.getEmail_smart());
-				deletedMember.setDateEffect(LocalDateTime.now());
->>>>>>> 1a37c7d2d255e051e3b77b6c8f86e70143f2bf5d
+				deletedMember.setReasonLeaving(reason != null ? reason : "");
 				memberDeletedRepository.save(deletedMember);
 			}
 
