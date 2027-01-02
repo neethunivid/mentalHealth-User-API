@@ -447,7 +447,7 @@ public class MemberService {
 		member.setChangeCause(request.getChangeCause());
 		member.setAddress1(request.getAddress1());
 		member.setAddress2(request.getAddress2());
-		member.setAddress3(request.getAddress3());
+		member.setAddress3(request.getAddress3() != null ? request.getAddress3() : "");
 		member.setDob(request.getDob());
 		member.setJob(request.getJob());
 		member.setJob_additional(request.getJob_additional());
@@ -553,7 +553,7 @@ public class MemberService {
 		member.setChangeCause(request.getChangeCause());
 		member.setAddress1(request.getAddress1());
 		member.setAddress2(request.getAddress2());
-		member.setAddress3(request.getAddress3());
+		member.setAddress3(request.getAddress3() != null ? request.getAddress3() : "");
 		member.setDob(request.getDob());
 		member.setJob(request.getJob());
 		member.setJob_additional(request.getJob_additional());
